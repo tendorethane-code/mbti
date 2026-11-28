@@ -553,8 +553,11 @@ body.ung-open>:not(#ungkap){visibility:hidden}body.ung-open>:not(#ungkap) *{anim
 @media(prefers-reduced-motion:no-preference){.bar i,.div i{animation:grow .9s ease-out both}@keyframes grow{from{clip-path:inset(0 100% 0 0)}}}
 @media print{.xp,.xhint{display:none!important}.xp.fx{display:block!important;margin:0 0 8px;padding:6px 9px;font-size:11px;line-height:1.4;break-inside:avoid;animation:none}.xp.fx p{margin:0 0 2px}.xrow .v:after,.facet.xrow .b:after{display:none}.tm{break-inside:avoid}.tm p{font-size:11.5px}.ol-b5{text-align:left;margin:-4px 0 4px}}
 @media print{body:before{display:none}.printonly{display:block}#res>section.rhero,#res>section.chap,#riwayat,#akhir{display:none!important}#res>section.band{break-inside:avoid}.pdivider .wrap{padding:0}
-/* WebKit: perkecil seluruh cetakan 0,9375 (= 0,75 x 1,25) supaya geometrinya sama dengan Chrome; ukuran di kertas tetap sama, halaman tidak luber */
-html.wk body{zoom:.9375}
+/* WebKit (Safari, semua browser iPhone/iPad): iOS memakai margin sendiri (area cetak A4 ~495 x 707 pt) dan menyesuaikan skala dengan LEBAR dokumen
+   (diukur lewat docs/desain/tes-cetak.html). Lebar dokumen dikunci 186 mm (= lebar halaman Chrome), jadi tata letaknya identik dengan Chrome
+   dan iOS mengecilkannya pas selebar kertas; tinggi satu halaman jadi ~1003 px, lembar dibuat sedikit lebih pendek supaya tidak luber. */
+html.wk body{width:186mm;min-width:186mm;max-width:186mm}
+html.wk .spage{min-height:258mm}html.wk .pcover{min-height:255mm}
 .spage{position:relative;overflow:hidden;min-height:268mm;padding:16mm 14mm;break-after:page;display:flex;flex-direction:column;gap:6mm}
 .spage:before{content:"";position:absolute;width:120mm;height:120mm;border-radius:50%;right:-40mm;bottom:-40mm;background:radial-gradient(closest-side,var(--fam2),transparent);opacity:.18}
 .spage>*{position:relative}
@@ -627,7 +630,7 @@ html.wk body{zoom:.9375}
 .topbar{position:static}#res>section.rhero{padding-top:28px!important;break-after:avoid}#res>section.rhero h1{font-size:44px}#res>section.rhero .tt{gap:4px}#res>section.rhero .cell{aspect-ratio:1.5}#ringkasan{break-inside:avoid}#ringkasan .sumcard p{font-size:13px}#keseharian{break-before:page}.quote{font-size:11px;margin-top:2px}#keseharian .sec li,#tips .sec li{padding:4px 0}#keseharian .sec{padding:10px 12px!important}#res>section.rhero:before{opacity:.22}html,body{background:var(--bg)!important}.noprint,#home,#quiz,#done,footer,.topbar{display:none!important}#res{display:block!important}.band{padding:14px 4px}.drow,.frow,.fcard,.b5card,.fit,tr,.cell,.sec,.ncard,.sumcard,.klist li{break-inside:avoid}h2,h3,.lead{break-after:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-size:13px}h1{font-size:34px}h2{font-size:21px}h3{font-size:15px}.lead{font-size:13.5px}p{max-width:none}.hero,.grid2,.secs,.ncards{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:14px!important}.all{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:4px 24px!important}.fam{grid-template-columns:repeat(4,minmax(0,1fr))!important}.b5{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}.sec,.ncard,.b5card{padding:12px!important}.sec li,.klist li{padding:6px 0}.basis{font-size:11px}.ncard p{font-size:12.5px}.bar{height:10px}.fit b{font-size:16px}.facet{margin:5px 0;font-size:12px}.dich{gap:12px}.cell small{font-size:11px}.bar i,.div i{animation:none}}
 </style>
 <style id="pageStyle">@page{size:A4;margin:12mm;background:#121019}</style>
-<script>/* Mesin WebKit (Safari, dan semua browser di iPhone/iPad): saat mencetak, halaman dilayout 1,25x lebih lebar dalam satuan poin, jadi area isi A4 hanya ~256 mm CSS (Chrome 273 mm). Kelas wk dipakai CSS cetak untuk menetralkannya. */
+<script>/* Mesin WebKit (Safari, dan semua browser di iPhone/iPad): ukuran halaman cetaknya berbeda dari Chrome. Kelas wk dipakai CSS cetak untuk menyesuaikannya. */
 if(/AppleWebKit/.test(navigator.userAgent)&&!/(Chrome|Chromium|Edg|OPR)\//.test(navigator.userAgent))document.documentElement.classList.add("wk");
 try{var t=localStorage.getItem("tesKepribadian.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>

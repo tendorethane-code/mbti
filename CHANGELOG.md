@@ -5,8 +5,10 @@
 - Makna dan arah jawaban tidak berubah: sumbu, kunci, id, dan urutan dicek otomatis sama persis, jadi skor dan jawaban tersimpan tidak terpengaruh.
 
 ## Berikutnya: PDF rapi di Safari (iPad/iPhone)
-- Masukan pemilik: PDF dari iPad jadi 20 halaman; bagian bawah tiap bab luber ke halaman baru yang hampir kosong. Penyebab: WebKit (Safari dan semua browser di iPhone/iPad) melayout halaman cetak 1,25x lebih lebar dalam satuan poin, sehingga area isi A4 hanya ~256 mm CSS, sedangkan halaman kita setinggi 268 mm (Chrome punya 273 mm). Ditiru di Chromium dengan geometri itu: persis 20 halaman.
-- Perbaikan: khusus WebKit, cetakan diperkecil 0,9375 (= 0,75 x 1,25) sehingga geometrinya sama dengan Chrome dan ukuran di kertas tetap; di simulasi jadi 13 halaman, sama dengan Chrome. Chrome dan tampilan layar tidak berubah.
+- Masukan pemilik: PDF dari iPad jadi 20–21 halaman (Safari maupun Chrome iPad, keduanya mesin WebKit); bagian bawah tiap bab luber ke halaman baru yang hampir kosong.
+- Percobaan pertama (zoom 0,9375 khusus WebKit) **gagal di perangkat**: PDF pemilik tetap 21 halaman. Diukur dengan halaman uji `docs/desain/tes-cetak.html` di iPad: kelas `wk` aktif dan zoom berlaku, tetapi iOS memakai margin sendiri (area cetak A4 ~495 x 707 pt) dan **menyesuaikan skala dengan lebar dokumen**, jadi zoom yang menyempitkan dokumen langsung dibatalkan oleh pembesaran iOS.
+- Perbaikan: khusus WebKit saat mencetak, lebar dokumen dikunci 186 mm (= lebar halaman Chrome) sehingga tata letaknya identik dengan Chrome dan iOS mengecilkannya pas selebar kertas (tinggi satu halaman ~1003 px); lembar sedikit lebih pendek (bab 258 mm, sampul 255 mm). Simulasi dengan geometri iOS yang terukur cocok dengan perangkat (tanpa perbaikan 20 halaman, sama dengan PDF pemilik); dengan perbaikan 13 halaman untuk ISFP, ENTJ, INFJ, sama dengan Chrome laptop. Chrome laptop dan tampilan layar tidak berubah.
+- Batasan iOS yang tidak bisa diubah dari halaman: tepi kertas putih dan baris URL/nomor halaman dari iOS.
 
 ## Berikutnya: logo "Rasi Empat"
 - Logo pilihan pemilik (draf E di `docs/desain/logo/`) dipasang: ikon tab browser (`ikon.svg`), ikon layar utama HP (`ikon-180.png` untuk iPhone/iPad, `ikon-192.png` untuk Android; tanpa sudut bulat karena HP memotong sudutnya sendiri), dan tanda merek di bilah atas (menggantikan kotak gradien). Terbaca di 16 px, latar terang maupun gelap.
