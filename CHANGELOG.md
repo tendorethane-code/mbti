@@ -1,5 +1,9 @@
 # Catatan rilis
 
+## Berikutnya: soal diperjelas
+- Masukan pembaca: beberapa soal ambigu (contoh: "…lawan bicaramu kenalan:", "kenalan" terbaca "berkenalan"). Semua 238 teks soal dibaca ulang; 103 perbaikan: label kurung di awal soal ("(Kenalan) Dia…") jadi kalimat utuh, rujukan kabur diperjelas, pertanyaan menyebut siapa yang menjawab, tanda baca kutipan dirapikan. Daftar lengkap sebelum → sesudah: `docs/audit-soal-2026-11-28.md`.
+- Makna dan arah jawaban tidak berubah: sumbu, kunci, id, dan urutan dicek otomatis sama persis, jadi skor dan jawaban tersimpan tidak terpengaruh.
+
 ## Berikutnya: PDF rapi di Safari (iPad/iPhone)
 - Masukan pemilik: PDF dari iPad jadi 20 halaman; bagian bawah tiap bab luber ke halaman baru yang hampir kosong. Penyebab: WebKit (Safari dan semua browser di iPhone/iPad) melayout halaman cetak 1,25x lebih lebar dalam satuan poin, sehingga area isi A4 hanya ~256 mm CSS, sedangkan halaman kita setinggi 268 mm (Chrome punya 273 mm). Ditiru di Chromium dengan geometri itu: persis 20 halaman.
 - Perbaikan: khusus WebKit, cetakan diperkecil 0,9375 (= 0,75 x 1,25) sehingga geometrinya sama dengan Chrome dan ukuran di kertas tetap; di simulasi jadi 13 halaman, sama dengan Chrome. Chrome dan tampilan layar tidak berubah.
