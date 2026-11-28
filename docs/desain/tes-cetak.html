@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tes cetak</title>
+<!-- Halaman uji cetak untuk Safari/iOS: dicetak ke PDF, lalu dibaca angkanya. Menjawab: berapa ukuran halaman cetak dalam px CSS,
+     apakah deteksi WebKit (kelas wk) dan @supports iOS aktif, dan cara pengecilan mana (zoom di body, zoom di elemen, transform) yang berlaku saat mencetak. -->
+<script>if(/AppleWebKit/.test(navigator.userAgent)&&!/(Chrome|Chromium|Edg|OPR)\//.test(navigator.userAgent))document.documentElement.classList.add('wk');</script>
+<style>
+@page{size:A4;margin:12mm}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.3 -apple-system,system-ui,sans-serif;color:#111;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1{font-size:18px;margin:0 0 6px}
+.f{display:inline-block;padding:2px 8px;margin:2px 4px 2px 0;border-radius:6px;background:#fdd;font-weight:700}
+.f b:after{content:'TIDAK'}
+html.wk .f.wk{background:#cfc}html.wk .f.wk b:after{content:'ADA'}
+@supports (-webkit-touch-callout:none){.f.ios{background:#cfc}.f.ios b:after{content:'ADA'}}
+@media print{.f.pr{background:#cfc}.f.pr b:after{content:'YA'}}
+/* penggaris lebar: kotak tiap 50 px */
+.rw{display:flex;margin:6px 0;height:22px}.rw i{flex:none;width:50px;height:22px;border-left:1px solid #000;font:9px monospace;font-style:normal;padding-left:2px}
+.rw i:nth-child(odd){background:#eef}
+/* tiga batang 300 px: biasa, zoom .5, transform .5 */
+.bar{height:14px;width:300px;background:#36c;margin:4px 0;color:#fff;font:10px monospace;padding-left:4px;white-space:nowrap}
+.z{zoom:.5}.t{transform:scale(.5);transform-origin:left center}
+.mm{height:14px;width:100mm;background:#c63;margin:4px 0;color:#fff;font:10px monospace;padding-left:4px}
+.vw{height:14px;width:100vw;background:#393;margin:4px 0;color:#fff;font:10px monospace;padding-left:4px}
+/* penggaris tinggi: blok 100 px berlabel, total 2000 px, supaya terlihat di px ke berapa halaman terpotong */
+.rh{display:flex;flex-direction:column}.rh i{flex:none;height:100px;border-top:2px solid #000;font:12px monospace;font-style:normal;padding:2px 4px}
+.rh i:nth-child(odd){background:#eef}
+.vh{width:40px;height:100vh;background:#939;position:absolute;right:0;top:0}
+.wrap{position:relative}
+@media print{.zb{zoom:.5}}
+</style></head><body>
+<div class="wrap">
+<h1>Tes cetak Peta Kepribadian</h1>
+<p>Cetak halaman ini ke PDF dari Safari atau Chrome di iPad/iPhone, lalu kirim PDF-nya.</p>
+<p><span class="f wk">Kelas wk: <b></b></span><span class="f ios">@supports iOS: <b></b></span><span class="f pr">Media cetak: <b></b></span></p>
+<div class="rw" id="rw"></div>
+<div class="bar">300 px biasa</div>
+<div class="z"><div class="bar">300 px di dalam zoom .5</div></div>
+<div class="bar t">300 px transform .5</div>
+<div class="mm">100 mm</div>
+<div class="vw">100vw</div>
+<div class="zb"><div class="bar">300 px di dalam zoom .5 (hanya saat cetak)</div></div>
+<div class="rh" id="rh"></div>
+<div class="vh"></div>
+</div>
+<script>
+document.getElementById('rw').innerHTML=Array.from({length:24},(_,i)=>`<i>${i*50}</i>`).join('');
+document.getElementById('rh').innerHTML=Array.from({length:20},(_,i)=>`<i>${(i+1)*100} px dari sini</i>`).join('');
+</script>
+</body></html>

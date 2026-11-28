@@ -553,6 +553,11 @@ body.ung-open>:not(#ungkap){visibility:hidden}body.ung-open>:not(#ungkap) *{anim
 @media(prefers-reduced-motion:no-preference){.bar i,.div i{animation:grow .9s ease-out both}@keyframes grow{from{clip-path:inset(0 100% 0 0)}}}
 @media print{.xp,.xhint{display:none!important}.xp.fx{display:block!important;margin:0 0 8px;padding:6px 9px;font-size:11px;line-height:1.4;break-inside:avoid;animation:none}.xp.fx p{margin:0 0 2px}.xrow .v:after,.facet.xrow .b:after{display:none}.tm{break-inside:avoid}.tm p{font-size:11.5px}.ol-b5{text-align:left;margin:-4px 0 4px}}
 @media print{body:before{display:none}.printonly{display:block}#res>section.rhero,#res>section.chap,#riwayat,#akhir{display:none!important}#res>section.band{break-inside:avoid}.pdivider .wrap{padding:0}
+/* WebKit (Safari, semua browser iPhone/iPad): iOS memakai margin sendiri (area cetak A4 ~495 x 707 pt) dan menyesuaikan skala dengan LEBAR dokumen
+   (diukur lewat docs/desain/tes-cetak.html). Lebar dokumen dikunci 186 mm (= lebar halaman Chrome), jadi tata letaknya identik dengan Chrome
+   dan iOS mengecilkannya pas selebar kertas; tinggi satu halaman jadi ~1003 px, lembar dibuat sedikit lebih pendek supaya tidak luber. */
+html.wk body{width:186mm;min-width:186mm;max-width:186mm}
+html.wk .spage{min-height:258mm}html.wk .pcover{min-height:255mm}
 .spage{position:relative;overflow:hidden;min-height:268mm;padding:16mm 14mm;break-after:page;display:flex;flex-direction:column;gap:6mm}
 .spage:before{content:"";position:absolute;width:120mm;height:120mm;border-radius:50%;right:-40mm;bottom:-40mm;background:radial-gradient(closest-side,var(--fam2),transparent);opacity:.18}
 .spage>*{position:relative}
@@ -625,7 +630,9 @@ body.ung-open>:not(#ungkap){visibility:hidden}body.ung-open>:not(#ungkap) *{anim
 .topbar{position:static}#res>section.rhero{padding-top:28px!important;break-after:avoid}#res>section.rhero h1{font-size:44px}#res>section.rhero .tt{gap:4px}#res>section.rhero .cell{aspect-ratio:1.5}#ringkasan{break-inside:avoid}#ringkasan .sumcard p{font-size:13px}#keseharian{break-before:page}.quote{font-size:11px;margin-top:2px}#keseharian .sec li,#tips .sec li{padding:4px 0}#keseharian .sec{padding:10px 12px!important}#res>section.rhero:before{opacity:.22}html,body{background:var(--bg)!important}.noprint,#home,#quiz,#done,footer,.topbar{display:none!important}#res{display:block!important}.band{padding:14px 4px}.drow,.frow,.fcard,.b5card,.fit,tr,.cell,.sec,.ncard,.sumcard,.klist li{break-inside:avoid}h2,h3,.lead{break-after:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-size:13px}h1{font-size:34px}h2{font-size:21px}h3{font-size:15px}.lead{font-size:13.5px}p{max-width:none}.hero,.grid2,.secs,.ncards{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:14px!important}.all{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:4px 24px!important}.fam{grid-template-columns:repeat(4,minmax(0,1fr))!important}.b5{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}.sec,.ncard,.b5card{padding:12px!important}.sec li,.klist li{padding:6px 0}.basis{font-size:11px}.ncard p{font-size:12.5px}.bar{height:10px}.fit b{font-size:16px}.facet{margin:5px 0;font-size:12px}.dich{gap:12px}.cell small{font-size:11px}.bar i,.div i{animation:none}}
 </style>
 <style id="pageStyle">@page{size:A4;margin:12mm;background:#121019}</style>
-<script>try{var t=localStorage.getItem("tesKepribadian.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>/* Mesin WebKit (Safari, dan semua browser di iPhone/iPad): ukuran halaman cetaknya berbeda dari Chrome. Kelas wk dipakai CSS cetak untuk menyesuaikannya. */
+if(/AppleWebKit/.test(navigator.userAgent)&&!/(Chrome|Chromium|Edg|OPR)\//.test(navigator.userAgent))document.documentElement.classList.add("wk");
+try{var t=localStorage.getItem("tesKepribadian.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
 <header class="topbar noprint"><button type="button" class="brand" id="brandHome" aria-label="Peta Kepribadian, ke beranda"><span class="bt">Peta Kepribadian</span></button><div class="tbr"><div class="seg" role="group" aria-label="Tema"><span class="mute" style="align-self:center;font-size:13px;padding:0 6px 0 4px">Tema</span><button type="button" data-theme-set="dark" aria-pressed="true" aria-label="Tema gelap"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span class="tl">Gelap</span></button><button type="button" data-theme-set="light" aria-pressed="false" aria-label="Tema terang"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="tl">Terang</span></button></div><button type="button" class="histbtn" id="topHist" hidden aria-label="Riwayat tes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></svg><span>Riwayat</span><b id="topHistN">0</b></button></div></header>
@@ -699,11 +706,11 @@ body.ung-open>:not(#ungkap){visibility:hidden}body.ung-open>:not(#ungkap) *{anim
 
 <footer class="band"><div class="wrap">Peta Kepribadian bukan tes MBTI® resmi dan belum divalidasi secara ilmiah. MBTI adalah merek dagang The Myers-Briggs Company. Jawabanmu hanya tersimpan di browser ini dan tidak dikirim ke server mana pun.</div></footer>
 
-<script src="data.js?v=2026-11-27-3"></script>
-<script src="legacy.js?v=2026-11-27-3"></script>
-<script src="core.js?v=2026-11-27-3"></script>
-<script src="karakter.js?v=2026-11-27-3"></script>
-<script src="penjelasan.js?v=2026-11-27-3"></script>
+<script src="data.js?v=2026-11-28-1"></script>
+<script src="legacy.js?v=2026-11-28-1"></script>
+<script src="core.js?v=2026-11-28-1"></script>
+<script src="karakter.js?v=2026-11-28-1"></script>
+<script src="penjelasan.js?v=2026-11-28-1"></script>
 <script>
 {
 const KEY='tesKepribadian.v1';
@@ -1973,7 +1980,8 @@ function cardPeta(R,name,K){
   if(R.fn){txt('Jalur fungsi',680,ly+56,F(800,20),MUTE);R.fn.slice(0,4).forEach((f,i)=>{const y=ly+100+i*52;x.fillStyle=i?rgba(COL,.3+.15*(3-i)):COL;x.beginPath();x.arc(700,y-9,13,0,Math.PI*2);x.fill();txt(`${i+1}. ${f.f}`,728,y,F(800,28),INK)})}
   // skala
   x.fillStyle=INK;x.fillRect(96,H-66,200,6);x.fillStyle=COL;x.fillRect(96,H-66,100,6);txt('0',96,H-76,F(600,18),MUTE);txt('100%',296,H-76,F(600,18),MUTE,'right');
-  txt(siteName(),1008,H-56,F(600,22),MUTE,'right');
+  // URL dibatasi supaya tidak menimpa skala di kiri (berakhir di x 296)
+  x.font=F(600,22);txt(fit(siteName(),680),1008,H-56,F(600,22),MUTE,'right');
 }
 function cardEditorial(R,name,K){
   // Editorial: huruf besar per sumbu. Huruf solid = jelas, huruf garis luar = tipis / kurang stabil.
@@ -2026,7 +2034,7 @@ function cardAura(R,name,K){
     txt(right?AX[ax][3]:AX[ax][2],250,yy+20,F(800,30),INK);txt(wk?`${pp}% · ${wk==='TIPIS'?'tipis':'kurang stabil'}`:`${pp}%`,900,yy+20,F(700,28),wk?MUTE:INK,'right')});
   y+=rings.length*70+24;
   if(R.fn){txt('Fungsi teratas',540,y,F(700,26),MUTE,'center');txt(R.fn.slice(0,4).map(f=>f.f).join('  ›  '),540,y+52,F(800,40),INK,'center')}
-  x.font=F(600,26);const s1='Coba juga: ',s2=siteName(),w1=x.measureText(s1).width;x.font=F(800,26);const w2=x.measureText(s2).width,sx=540-(w1+w2)/2;
+  x.font=F(600,26);const s1='Coba juga: ',w1=x.measureText(s1).width;x.font=F(800,26);const s2=fit(siteName(),760),w2=x.measureText(s2).width,sx=540-(w1+w2)/2;
   txt(s1,sx,H-64,F(600,26),MUTE);txt(s2,sx+w1,H-64,F(800,26),INK);
 }
 function cardKoleksi(R,name,K){
@@ -2066,7 +2074,8 @@ function cardKoleksi(R,name,K){
   if(R.b5){rr(84,y-20,912,2,1,LINE);B5.forEach((d,i)=>{const cx=150+i*195,cy=y+64,v=R.b5[d[0]].dom;
     x.beginPath();for(let k=0;k<6;k++){const a=Math.PI/6+k*Math.PI/3;x.lineTo(cx+Math.cos(a)*54,cy+Math.sin(a)*54)}x.closePath();x.fillStyle=rgba(COL,.12+(v-1)/4*.5);x.fill();x.strokeStyle=rgba(COL,.8);x.lineWidth=3;x.stroke();
     txt(d[0],cx,cy-6,F(800,26),INK,'center');txt(nmf(v),cx,cy+26,F(700,22),INK,'center')})}
-  txt(siteName(),540,H-92,F(700,24),MUTE,'center');
+  // URL dibatasi selebar bagian dalam bingkai
+  x.font=F(700,24);txt(fit(siteName(),820),540,H-92,F(700,24),MUTE,'center');
 }
 
 if(!openShared()){renderHome();if(startMsg)$('fileMsg').textContent=startMsg}

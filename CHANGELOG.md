@@ -1,8 +1,21 @@
 # Catatan rilis
 
-## Berikutnya: logo "Rasi Empat"
+## 2026-11-28 (rilis keempat): soal diperjelas, PDF rapi di iPad/iPhone, URL kartu
+`?v=2026-11-28-1` untuk semua script (data.js berubah).
+- Masukan pembaca: beberapa soal ambigu (contoh: "…lawan bicaramu kenalan:", "kenalan" terbaca "berkenalan"). Semua 238 teks soal dibaca ulang; 103 perbaikan: label kurung di awal soal ("(Kenalan) Dia…") jadi kalimat utuh, rujukan kabur diperjelas, pertanyaan menyebut siapa yang menjawab, tanda baca kutipan dirapikan. Daftar lengkap sebelum → sesudah: `docs/audit-soal-2026-11-28.md`.
+- Makna dan arah jawaban tidak berubah: sumbu, kunci, id, dan urutan dicek otomatis sama persis, jadi skor dan jawaban tersimpan tidak terpengaruh.
+
+### PDF rapi di Safari (iPad/iPhone)
+- Masukan pemilik: PDF dari iPad jadi 20–21 halaman (Safari maupun Chrome iPad, keduanya mesin WebKit); bagian bawah tiap bab luber ke halaman baru yang hampir kosong.
+- Percobaan pertama (zoom 0,9375 khusus WebKit) **gagal di perangkat**: PDF pemilik tetap 21 halaman. Diukur dengan halaman uji `docs/desain/tes-cetak.html` di iPad: kelas `wk` aktif dan zoom berlaku, tetapi iOS memakai margin sendiri (area cetak A4 ~495 x 707 pt) dan **menyesuaikan skala dengan lebar dokumen**, jadi zoom yang menyempitkan dokumen langsung dibatalkan oleh pembesaran iOS.
+- Perbaikan: khusus WebKit saat mencetak, lebar dokumen dikunci 186 mm (= lebar halaman Chrome) sehingga tata letaknya identik dengan Chrome dan iOS mengecilkannya pas selebar kertas (tinggi satu halaman ~1003 px); lembar sedikit lebih pendek (bab 258 mm, sampul 255 mm). Simulasi dengan geometri iOS yang terukur cocok dengan perangkat (tanpa perbaikan 20 halaman, sama dengan PDF pemilik); dengan perbaikan 13 halaman untuk ISFP, ENTJ, INFJ, sama dengan Chrome laptop. Chrome laptop dan tampilan layar tidak berubah.
+- Dikonfirmasi pemilik di iPad: PDF jadi 13 halaman, tiap bab utuh satu halaman.
+- Kartu PNG: URL situs di desain Koleksi, Peta, dan Editorial kini dibatasi lebarnya (dipotong dengan "…" kalau terlalu panjang). Sebelumnya dengan alamat panjang (pratinjau githack) URL keluar dari bingkai Koleksi dan menimpa skala di Peta.
+- Batasan iOS yang tidak bisa diubah dari halaman: tepi kertas putih dan baris URL/nomor halaman dari iOS.
+
+## 2026-11-28: logo "Rasi Empat" (PR #8)
 - Logo pilihan pemilik (draf E di `docs/desain/logo/`) dipasang: ikon tab browser (`ikon.svg`), ikon layar utama HP (`ikon-180.png` untuk iPhone/iPad, `ikon-192.png` untuk Android; tanpa sudut bulat karena HP memotong sudutnya sendiri), dan tanda merek di bilah atas (menggantikan kotak gradien). Terbaca di 16 px, latar terang maupun gelap.
-- Belum dipasang di kartu PNG dan sampul PDF (menunggu keputusan pemilik).
+- Belum dipasang di kartu PNG dan sampul PDF (belum diputuskan pemilik).
 
 ## 2026-11-28 (rilis ketiga): suara dan ketukan telur lancar di HP, kualitas tetap penuh
 `?v=2026-11-27-3` untuk semua script (karakter.js berubah).
