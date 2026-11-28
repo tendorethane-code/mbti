@@ -1,10 +1,11 @@
 # Catatan rilis
 
-## Berikutnya: soal diperjelas
+## 2026-11-28 (rilis keempat): soal diperjelas, PDF rapi di iPad/iPhone, URL kartu
+`?v=2026-11-28-1` untuk semua script (data.js berubah).
 - Masukan pembaca: beberapa soal ambigu (contoh: "…lawan bicaramu kenalan:", "kenalan" terbaca "berkenalan"). Semua 238 teks soal dibaca ulang; 103 perbaikan: label kurung di awal soal ("(Kenalan) Dia…") jadi kalimat utuh, rujukan kabur diperjelas, pertanyaan menyebut siapa yang menjawab, tanda baca kutipan dirapikan. Daftar lengkap sebelum → sesudah: `docs/audit-soal-2026-11-28.md`.
 - Makna dan arah jawaban tidak berubah: sumbu, kunci, id, dan urutan dicek otomatis sama persis, jadi skor dan jawaban tersimpan tidak terpengaruh.
 
-## Berikutnya: PDF rapi di Safari (iPad/iPhone)
+### PDF rapi di Safari (iPad/iPhone)
 - Masukan pemilik: PDF dari iPad jadi 20–21 halaman (Safari maupun Chrome iPad, keduanya mesin WebKit); bagian bawah tiap bab luber ke halaman baru yang hampir kosong.
 - Percobaan pertama (zoom 0,9375 khusus WebKit) **gagal di perangkat**: PDF pemilik tetap 21 halaman. Diukur dengan halaman uji `docs/desain/tes-cetak.html` di iPad: kelas `wk` aktif dan zoom berlaku, tetapi iOS memakai margin sendiri (area cetak A4 ~495 x 707 pt) dan **menyesuaikan skala dengan lebar dokumen**, jadi zoom yang menyempitkan dokumen langsung dibatalkan oleh pembesaran iOS.
 - Perbaikan: khusus WebKit saat mencetak, lebar dokumen dikunci 186 mm (= lebar halaman Chrome) sehingga tata letaknya identik dengan Chrome dan iOS mengecilkannya pas selebar kertas (tinggi satu halaman ~1003 px); lembar sedikit lebih pendek (bab 258 mm, sampul 255 mm). Simulasi dengan geometri iOS yang terukur cocok dengan perangkat (tanpa perbaikan 20 halaman, sama dengan PDF pemilik); dengan perbaikan 13 halaman untuk ISFP, ENTJ, INFJ, sama dengan Chrome laptop. Chrome laptop dan tampilan layar tidak berubah.
