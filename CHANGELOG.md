@@ -8,6 +8,8 @@
 - Masukan pemilik: PDF dari iPad jadi 20–21 halaman (Safari maupun Chrome iPad, keduanya mesin WebKit); bagian bawah tiap bab luber ke halaman baru yang hampir kosong.
 - Percobaan pertama (zoom 0,9375 khusus WebKit) **gagal di perangkat**: PDF pemilik tetap 21 halaman. Diukur dengan halaman uji `docs/desain/tes-cetak.html` di iPad: kelas `wk` aktif dan zoom berlaku, tetapi iOS memakai margin sendiri (area cetak A4 ~495 x 707 pt) dan **menyesuaikan skala dengan lebar dokumen**, jadi zoom yang menyempitkan dokumen langsung dibatalkan oleh pembesaran iOS.
 - Perbaikan: khusus WebKit saat mencetak, lebar dokumen dikunci 186 mm (= lebar halaman Chrome) sehingga tata letaknya identik dengan Chrome dan iOS mengecilkannya pas selebar kertas (tinggi satu halaman ~1003 px); lembar sedikit lebih pendek (bab 258 mm, sampul 255 mm). Simulasi dengan geometri iOS yang terukur cocok dengan perangkat (tanpa perbaikan 20 halaman, sama dengan PDF pemilik); dengan perbaikan 13 halaman untuk ISFP, ENTJ, INFJ, sama dengan Chrome laptop. Chrome laptop dan tampilan layar tidak berubah.
+- Dikonfirmasi pemilik di iPad: PDF jadi 13 halaman, tiap bab utuh satu halaman.
+- Kartu PNG: URL situs di desain Koleksi, Peta, dan Editorial kini dibatasi lebarnya (dipotong dengan "…" kalau terlalu panjang). Sebelumnya dengan alamat panjang (pratinjau githack) URL keluar dari bingkai Koleksi dan menimpa skala di Peta.
 - Batasan iOS yang tidak bisa diubah dari halaman: tepi kertas putih dan baris URL/nomor halaman dari iOS.
 
 ## Berikutnya: logo "Rasi Empat"

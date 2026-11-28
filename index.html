@@ -1980,7 +1980,8 @@ function cardPeta(R,name,K){
   if(R.fn){txt('Jalur fungsi',680,ly+56,F(800,20),MUTE);R.fn.slice(0,4).forEach((f,i)=>{const y=ly+100+i*52;x.fillStyle=i?rgba(COL,.3+.15*(3-i)):COL;x.beginPath();x.arc(700,y-9,13,0,Math.PI*2);x.fill();txt(`${i+1}. ${f.f}`,728,y,F(800,28),INK)})}
   // skala
   x.fillStyle=INK;x.fillRect(96,H-66,200,6);x.fillStyle=COL;x.fillRect(96,H-66,100,6);txt('0',96,H-76,F(600,18),MUTE);txt('100%',296,H-76,F(600,18),MUTE,'right');
-  txt(siteName(),1008,H-56,F(600,22),MUTE,'right');
+  // URL dibatasi supaya tidak menimpa skala di kiri (berakhir di x 296)
+  x.font=F(600,22);txt(fit(siteName(),680),1008,H-56,F(600,22),MUTE,'right');
 }
 function cardEditorial(R,name,K){
   // Editorial: huruf besar per sumbu. Huruf solid = jelas, huruf garis luar = tipis / kurang stabil.
@@ -2033,7 +2034,7 @@ function cardAura(R,name,K){
     txt(right?AX[ax][3]:AX[ax][2],250,yy+20,F(800,30),INK);txt(wk?`${pp}% · ${wk==='TIPIS'?'tipis':'kurang stabil'}`:`${pp}%`,900,yy+20,F(700,28),wk?MUTE:INK,'right')});
   y+=rings.length*70+24;
   if(R.fn){txt('Fungsi teratas',540,y,F(700,26),MUTE,'center');txt(R.fn.slice(0,4).map(f=>f.f).join('  ›  '),540,y+52,F(800,40),INK,'center')}
-  x.font=F(600,26);const s1='Coba juga: ',s2=siteName(),w1=x.measureText(s1).width;x.font=F(800,26);const w2=x.measureText(s2).width,sx=540-(w1+w2)/2;
+  x.font=F(600,26);const s1='Coba juga: ',w1=x.measureText(s1).width;x.font=F(800,26);const s2=fit(siteName(),760),w2=x.measureText(s2).width,sx=540-(w1+w2)/2;
   txt(s1,sx,H-64,F(600,26),MUTE);txt(s2,sx+w1,H-64,F(800,26),INK);
 }
 function cardKoleksi(R,name,K){
@@ -2073,7 +2074,8 @@ function cardKoleksi(R,name,K){
   if(R.b5){rr(84,y-20,912,2,1,LINE);B5.forEach((d,i)=>{const cx=150+i*195,cy=y+64,v=R.b5[d[0]].dom;
     x.beginPath();for(let k=0;k<6;k++){const a=Math.PI/6+k*Math.PI/3;x.lineTo(cx+Math.cos(a)*54,cy+Math.sin(a)*54)}x.closePath();x.fillStyle=rgba(COL,.12+(v-1)/4*.5);x.fill();x.strokeStyle=rgba(COL,.8);x.lineWidth=3;x.stroke();
     txt(d[0],cx,cy-6,F(800,26),INK,'center');txt(nmf(v),cx,cy+26,F(700,22),INK,'center')})}
-  txt(siteName(),540,H-92,F(700,24),MUTE,'center');
+  // URL dibatasi selebar bagian dalam bingkai
+  x.font=F(700,24);txt(fit(siteName(),820),540,H-92,F(700,24),MUTE,'center');
 }
 
 if(!openShared()){renderHome();if(startMsg)$('fileMsg').textContent=startMsg}
