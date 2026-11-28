@@ -13,9 +13,9 @@
 - Kartu PNG: URL situs di desain Koleksi, Peta, dan Editorial kini dibatasi lebarnya (dipotong dengan "…" kalau terlalu panjang). Sebelumnya dengan alamat panjang (pratinjau githack) URL keluar dari bingkai Koleksi dan menimpa skala di Peta.
 - Batasan iOS yang tidak bisa diubah dari halaman: tepi kertas putih dan baris URL/nomor halaman dari iOS.
 
-## Berikutnya: logo "Rasi Empat"
+## 2026-11-28: logo "Rasi Empat" (PR #8)
 - Logo pilihan pemilik (draf E di `docs/desain/logo/`) dipasang: ikon tab browser (`ikon.svg`), ikon layar utama HP (`ikon-180.png` untuk iPhone/iPad, `ikon-192.png` untuk Android; tanpa sudut bulat karena HP memotong sudutnya sendiri), dan tanda merek di bilah atas (menggantikan kotak gradien). Terbaca di 16 px, latar terang maupun gelap.
-- Belum dipasang di kartu PNG dan sampul PDF (menunggu keputusan pemilik).
+- Belum dipasang di kartu PNG dan sampul PDF (belum diputuskan pemilik).
 
 ## 2026-11-28 (rilis ketiga): suara dan ketukan telur lancar di HP, kualitas tetap penuh
 `?v=2026-11-27-3` untuk semua script (karakter.js berubah).
