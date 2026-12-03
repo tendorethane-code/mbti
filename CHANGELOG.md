@@ -7,6 +7,18 @@
 - Perbaikan (khusus WebKit saat mencetak, Chrome tidak berubah: tetap 13 halaman untuk ENTP, INFP, ISTJ): isi dibagi jadi blok `.keep` yang tidak terbelah (judul + tim, tiap fungsi + penjelasannya, tabel urutan, i/e, skor mentah); kolom skor fungsi ditumpuk; kartu Big Five jadi baris yang utuh dan Big Five mulai di halaman baru; "Seberapa bisa dipegang" jadi halaman penuh (tidak putih separuh); jarak tepi 8 mm. Hasil uji WebKit: 15 halaman, tidak ada teks atau kartu yang terbelah (ENTP, INFP, ISTJ).
 - Tetap tidak bisa diubah dari halaman: tepi kertas putih dan baris URL/nomor halaman dari iOS.
 
+### Video momen terungkap untuk Story, bagikan kartu ke Story
+- Masukan teman pemilik: animasi terungkap lebih menarik kalau bisa disimpan jadi video atau dibagikan ke Instagram Story.
+- **Video untuk Story** (`video.js`, 720x1280, ±15 detik, 30 fps): telur bayangan bergetar dan pecah, 16 kotak siluet disaring sesuai urutan kecocokan (sama jujurnya dengan layar: yang paling tidak cocok keluar duluan), tinggal 3, duel, karakter keluar dengan sinar dan konfeti, empat huruf, family + kecocokan, "Hampir: …". Ada nama (kalau diisi) di atas dan alamat situs di bawah. Musiknya potongan rekaman yang sama (intro, break saat tinggal 3, roll saat duel, anthem saat karakter keluar); kalau suara mati atau rekaman gagal dimuat, videonya tanpa suara.
+- Dibuat langsung di browser: digambar di canvas lalu direkam (MediaRecorder), jadi butuh ±15 detik dengan layar tetap terbuka; pratinjaunya terlihat selama merekam. MP4 (H.264) didahulukan karena itu yang diterima Instagram; WebM hanya cadangan (ada peringatan).
+- Dibuka dari tombol **"Simpan momen ini jadi video"** di akhir momen terungkap dan **"Video untuk Story"** di Simpan & bagikan. Setelah jadi: **Bagikan ke Story** (menu bagikan HP; pilih Instagram lalu Story) dan **Simpan video**.
+- **Bagikan kartu ke Story**: kartu PNG bisa langsung dibagikan lewat menu bagikan HP (muncul hanya kalau browser mendukung berbagi file). Kalau browser menolak karena ketukan sudah kedaluwarsa, tombol meminta ketuk sekali lagi.
+- Batasan web: tidak bisa membuka editor Story Instagram langsung; jalurnya menu bagikan HP. Belum diuji di iPhone/Android asli (server: Chromium, hasil MP4 H.264 + Opus; Chrome/Safari asli biasanya memakai AAC).
+
+### Telur lebih ringan saat diketuk
+- Diagnostik dari HP pemilik (ketukan menetas 5x): skrip 0 ms, gambar berat (frame terlama 232 ms, 23 frame > 34 ms). Penyebab: 16 SVG mata dengan filter blur yang digambar ulang tiap frame selama kelopak dan warna mata bertransisi.
+- Cahaya mata kini elips bergradien (tanpa filter), mata dan kelopak berubah langsung tanpa transisi, gelombang perisai tanpa mask/conic-gradient. Tampilan sama. Simulasi CPU 6x lebih lambat: frame > 34 ms per rangkaian ketukan ±5 → ±2.
+
 ### Telur Bayangan: satu cerita dari beranda sampai momen terungkap
 `?v=2026-12-03-1` untuk semua script (karakter.js berubah).
 - Pemilik memilih draf B (siluet) dengan syarat: tidak terungkap saat diketuk, siluetnya "super cool", reaksi diketuk lebih sangar, dan animasinya disambung jadi cerita.

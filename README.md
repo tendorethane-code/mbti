@@ -38,6 +38,7 @@ Live: https://tendorethane-code.github.io/mbti/
 - **Mengisi soal**: telur yang sama makin terang dan retak tiap modul (beranda, layar selesai modul; telur mini di kepala kartu soal).
 - **Menetas**: telur bergetar; tiap ketukan menambah retakan dan bayangannya makin marah; ketukan ke-5 membuka momen terungkap, dan 16 kotak yang disaring berisi siluet yang sama. Kotak pemenang berubah jadi karakter berwarna sebelum karakter keluar.
 - **Setelah menetas**: di beranda bayanganmu menyala berwarna di antara 15 siluet lain.
+- **Video untuk Story** (±15 detik, 9:16): dari tombol di akhir momen terungkap atau dari Simpan & bagikan. Direkam langsung di browser (tidak ada yang dikirim ke server); lalu Bagikan (menu bagikan HP: Instagram → Story) atau Simpan video. Kartu PNG juga bisa langsung dibagikan ke Story kalau browser mendukung berbagi file.
 - Momen terungkap hanya bisa dilewati dengan tombol **Lewati** (ketukan di panggung dan Esc tidak melewatinya), supaya yang mengetuk telur cepat-cepat tidak melewatkan animasinya.
 - Netral: susunan, gerak, dan reaksi sama untuk semua orang; hanya jumlah soal dan modul selesai yang mengubah cahaya dan retakan.
 
@@ -69,6 +70,7 @@ Facet Expressive, Active, dan Enthusiastic, serta semua facet T/F dan J/P, digan
 - `legacy.js`: urutan soal versi lama, untuk membaca file dan link lama
 - `core.js`: logika skor, migrasi file lama, ringkasan kepribadian, link hasil (tanpa DOM, bisa dites di Node)
 - `karakter.js`: karakter per tipe (Roh Peta, SVG), siluet tipe untuk Telur Bayangan (`KARAKTER.sil`, `KARAKTER.eyes`, `KARAKTER.nestMini`), dan Telur Nebula lama; draf dan semua opsinya di `docs/desain/`
+- `video.js`: video momen terungkap untuk Story (`REVEAL_VIDEO`): versi ringkas animasi terungkap digambar di canvas 720x1280 oleh `frame(t)` yang deterministik, direkam MediaRecorder (MP4/H.264 didahulukan, WebM cadangan) bersama potongan musik rekaman yang sama
 - `penjelasan.js`: penjelasan istilah di halaman hasil (8 cognitive functions, facet Step II, Big Five dan facet-nya)
 - `ikon.svg`, `ikon-180.png`, `ikon-192.png`: logo "Rasi Empat" (ikon tab, ikon layar utama HP, tanda merek di bilah atas); sumbernya draf E di `docs/desain/logo/logo-draf.js`
 - `audio/musik-terungkap.mp3`: musik momen terungkap, hasil render sintesis Web Audio di `index.html` dengan kualitas penuh (supaya HP lemah tidak perlu menyintesis orkestra secara langsung). Dibuat ulang dengan `node tools/render-musik.mjs` (butuh Playwright dan ffmpeg) setiap kali musiknya diubah; alat itu juga menulis ulang baris `MUS_FILE` di `index.html`

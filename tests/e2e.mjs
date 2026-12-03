@@ -253,6 +253,8 @@ try {
   check('momen terungkap: suara menyala bawaan, bisa dimatikan/dinyalakan, pilihan disimpan, tidak melewati animasi', sndOn && sndOff && await ev("document.getElementById('ungSnd').getAttribute('aria-pressed')==='true'&&localStorage.getItem('tesKepribadian.suara')==='1'"));
   await ev("document.getElementById('ungSkip').click()");
   const skipped = skipOk && await waitFor("!document.getElementById('ungOk').hidden&&document.getElementById('ungSkip').hidden&&[...document.querySelectorAll('#ungSt .u-ch')].map(e=>e.textContent).join('')==='INFP'&&!document.querySelector('#ungSt .u-tile')", 1000);
+  const vidBtn = skipped && await ev("!document.getElementById('ungVid').hidden&&/video/.test(document.getElementById('ungVid').textContent)");
+  check('momen terungkap: di akhir ada tombol simpan jadi video', vidBtn);
   await cmd('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Escape', code: 'Escape'});
   check('diagnostik suara tidak tampil di luar mode developer', await ev("document.getElementById('ungDiag').hidden"));
   check('hasil: putar ulang menetas (menunggu diketuk)', replayWait && await waitFor("document.getElementById('ungkap').hidden&&!!document.querySelector('#res .hchar.m .hatch.open .hc svg.chr')", 3000));
@@ -479,6 +481,20 @@ try {
   await click('#res .dock [data-top]');
   check('dok: tombol ke atas menggulir ke awal hasil', await waitFor("scrollY<5", 3000));
   check('hasil: tombol Simpan & bagikan ada di atas halaman hasil', await ev("!!document.querySelector('#res .rhero .hshare [data-sheet=akhir]')"));
+  // Video momen terungkap untuk Story: frame deterministik, rekaman sungguhan (±15 detik) berisi video, tombol simpan, bisa ditutup.
+  {
+    const same = await ev("(async()=>{const R=resultOf(JSON.parse(localStorage.getItem('tesKepribadian.v1')).c);const S=await REVEAL_VIDEO.prepare({type:R.type,fits:R.fits,name:'A',site:'x'});const d=t=>{const c=document.createElement('canvas');c.width=720;c.height=1280;REVEAL_VIDEO.frame(c.getContext('2d'),S,t);return c.toDataURL()};return d(4.2)===d(4.2)&&d(4.2)!==d(10.8)})()");
+    check('video: frame sama untuk waktu yang sama, beda untuk waktu berbeda', same);
+    await ev("document.querySelector('#res .rhero .hshare [data-sheet=akhir]').click()"); await sleep(400);
+    const hasMake = await ev("!!document.getElementById('vidMake')");
+    if (hasMake) await ev("document.getElementById('vidMake').click()");
+    const recOk = hasMake && await waitFor("!document.getElementById('vidV').hidden&&/^blob:/.test(document.getElementById('vidV').src)", 40000);
+    const vinfo = recOk ? await ev("(async()=>{const b=await (await fetch(document.getElementById('vidV').src)).blob();return b.type+' '+b.size})()") : '';
+    check('video: tombol Video untuk Story merekam video 9:16 sungguhan (' + vinfo + ')', recOk && /^video\/(mp4|webm) \d+$/.test(vinfo) && +vinfo.split(' ')[1] > 200000 && await ev("!document.getElementById('vidSave').hidden&&document.getElementById('vidCv').hidden"));
+    await ev("document.getElementById('vidX').click()");
+    check('video: dialog bisa ditutup', await ev("document.getElementById('vidBox').hidden&&!document.getElementById('vidV').getAttribute('src')"));
+    await ev("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))"); await sleep(200);
+  }
   await click('#res .fab');
   check('Bagikan membuka popup simpan & bagikan', await waitFor("document.getElementById('akhir').classList.contains('open')&&getComputedStyle(document.getElementById('akhir')).position==='fixed'", 3000));
   await click('#sheetBd');
