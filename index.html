@@ -594,7 +594,7 @@ body.vid-open>:not(#vidBox){visibility:hidden}body.vid-open>:not(#vidBox) *{anim
    tiap frame selama transisi: di HP (layar 3x) itu yang membuat ketukan patah (uji di HP pemilik: tanpa mata 14 → 4 frame patah). */
 .ns-ey,.ns-lk{position:absolute;inset:0;pointer-events:none}
 .ns-lk{transform:translate(var(--ex,0%),var(--ey,0%));transition:transform .25s ease-out}
-.ns-ec{position:absolute}
+.ns-ec{position:absolute}.ns-egg>canvas.ns-cv{inset:0;width:100%;height:100%;z-index:20}
 .ey-svg svg.ns-ey{display:block;width:100%;height:100%;overflow:visible}
 .ey-svg .ns-e{fill:var(--ns-eye);transform-box:fill-box;transform-origin:center;transition:fill .25s}
 /* Kelopak: setengah turun bawaan (tatapan dingin), menyipit saat diganggu, miring saat marah (kiri searah jarum jam, kanan sebaliknya). */
@@ -812,6 +812,7 @@ try{var t=localStorage.getItem("tesKepribadian.theme");if(t==="light"||t==="dark
 <script src="legacy.js?v=2026-12-03-1"></script>
 <script src="core.js?v=2026-12-03-1"></script>
 <script src="karakter.js?v=2026-12-03-1"></script>
+<script src="telur-kanvas.js?v=2026-12-03-1"></script>
 <script src="penjelasan.js?v=2026-12-03-1"></script>
 <script src="video.js?v=2026-12-03-1"></script>
 <script>
@@ -1050,14 +1051,17 @@ function nestEyesSvg(t,id,i){const E=KARAKTER.eyes(t),k=`${id}-${i}`;
     `<g class="ns-lk"><g filter="url(#ng${k})">${E.map(([x,y,rx,ry],j)=>`<g clip-path="url(#nc${k}-${j})"><ellipse class="ns-e" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/><rect class="ns-lid ${j?'r':'l'}" x="${(x-rx*1.8).toFixed(1)}" y="${(y-ry*2.6).toFixed(1)}" width="${(rx*3.6).toFixed(1)}" height="${(ry*2).toFixed(1)}"/></g>`).join('')}</g></g></svg>`}
 // o: live (bergerak + mata hidup), p (0..1 terisi), k (retakan), lit (tipe yang menyala setelah menetas), cls (kelas tambahan, mis. 'ready')
 function nestHTML(o={}){const id=++nestN,live=!!o.live,p=Math.max(0,Math.min(1,+o.p||0)),sv=live&&!!o.svgEyes;
+  // Telur hidup = satu kanvas (telur-kanvas.js). Versi DOM (o.dom) hanya untuk pembanding di uji kelancaran mode developer.
+  if(live&&!o.dom&&!sv&&window.nestCanvas)return `<div class="nest live cv${o.cls?' '+o.cls:''}" data-nest="${id}" data-p="${p}"${o.lit?` data-lit="${o.lit}"`:''} role="img" aria-label="Telur kaca berisi 16 bayangan tipe kepribadian${o.lit?', bayanganmu '+o.lit+' menyala':''}"><div class="ns-sh"></div><div class="ns-egg" style="--ns-gl:${(.05+.4*p).toFixed(2)};--ns-st:${(.45+.5*p).toFixed(2)}"><div class="ns-neb"></div><div class="ns-flow"></div><div class="ns-flow f2"></div><div class="ns-core"></div><div class="ns-red"></div><canvas class="ns-cv" aria-hidden="true"></canvas><svg class="ns-cr" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${nestCracks(o.k|0)}</svg><div class="ns-shine"></div></div></div>`;
   const ch=NEST_ORD.map((t,i)=>{const [x,y,fr]=NEST_SPOT[i],f=KARAKTER.fam(t),lit=o.lit===t;
     return `<div class="ns-ch f-${f}${fr?'':' back'}${lit?' lit':''}" data-t="${t}" style="--x:${x}%;--y:${y}%;--d:${6+(i*7)%5}s;--dl:-${((i*1.7)%7).toFixed(1)}s"><div class="ns-dr"><div class="ns-pk"><div class="ns-bod">${live&&!lit?'<i class="ns-aura"></i>':''}<img alt="" decoding="async" src="${KARAKTER.sil(t,{eyes:!live,lit})}">${live&&!lit?(sv?nestEyesSvg(t,id,i):nestEyes(t))+'<b class="ns-qm">!</b>':''}</div></div></div></div>`}).join('');
   return `<div class="nest${live?' live':''}${sv?' ey-svg':''}${o.cls?' '+o.cls:''}" data-nest="${id}" role="img" aria-label="Telur kaca berisi 16 bayangan tipe kepribadian${o.lit?', bayanganmu '+o.lit+' menyala':''}"><div class="ns-sh"></div><div class="ns-egg" style="--ns-gl:${(.05+.4*p).toFixed(2)};--ns-st:${(.45+.5*p).toFixed(2)}"><div class="ns-neb"></div><div class="ns-flow"></div><div class="ns-flow f2"></div><div class="ns-core"></div><div class="ns-red"></div>${ch}<svg class="ns-cr" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${nestCracks(o.k|0)}</svg><div class="ns-shine"></div></div></div>`}
 // Perbarui cahaya dan retakan tanpa menggambar ulang siluetnya.
-function nestSet(n,p,k){const e=n&&n.querySelector('.ns-egg');if(!e)return;p=Math.max(0,Math.min(1,+p||0));e.style.setProperty('--ns-gl',(.05+.4*p).toFixed(2));e.style.setProperty('--ns-st',(.45+.5*p).toFixed(2));const c=n.querySelector('.ns-cr'),h=nestCracks(k|0);if(c.innerHTML!==h)c.innerHTML=h}
+function nestSet(n,p,k){const e=n&&n.querySelector('.ns-egg');if(!e)return;p=Math.max(0,Math.min(1,+p||0));if(n._api&&n._api.setP)n._api.setP(p);e.style.setProperty('--ns-gl',(.05+.4*p).toFixed(2));e.style.setProperty('--ns-st',(.45+.5*p).toFixed(2));const c=n.querySelector('.ns-cr'),h=nestCracks(k|0);if(c.innerHTML!==h)c.innerHTML=h}
 // Hidupkan telur: mata berkedip dan melirik ke jari/kursor, sesekali satu bayangan mendekat ke kaca, diketuk = makin marah.
 // o.cap: elemen keterangan (teks marah sementara, lalu kembali), o.tap:false kalau ketukan diatur pemanggil (menetas).
 function nestLive(n,o={}){if(!n||n.dataset.on)return n&&n._api;n.dataset.on='1';
+  if(n.classList.contains('cv')){n._api=nestCanvas(n,o,{NEST_ORD,NEST_SPOT,NEST_MAD,EYE_ST,eyeGlow,hexRgb,EASE_LID,bez,calm,theme});return n._api}
   const svE=n.classList.contains('ey-svg'),egg=n.querySelector('.ns-egg'),chs=[...n.querySelectorAll('.ns-ch:not(.lit)')],lk=chs.map(c=>c.querySelector('.ns-lk')),pk=chs.map(c=>c.querySelector('.ns-pk'));
   const alive=()=>n.isConnected,idle=()=>!document.hidden&&!n.classList.contains('off')&&!document.body.classList.contains('ung-open')&&!document.body.classList.contains('vid-open')&&!calm();
   let pt=null,raf=0,mood=0,coolT=0,capT=0,capBase=null;
@@ -1538,8 +1542,8 @@ function devPanel(){const p=$('devp');if(!devOn()){p.hidden=true;p.innerHTML='';
       // siluet bitmap: gambar SVG yang sama digambar sekali ke PNG (2x ukuran tampil x kepadatan layar, cukup untuk intip 1,9x)
       const bitmaps=async n=>{const imgs=[...n.querySelectorAll('.ns-ch img')],w=Math.min(900,Math.ceil(imgs[0].getBoundingClientRect().width*devicePixelRatio*2.1));
         await Promise.all(imgs.map(im=>new Promise(res=>{const I=new Image();I.onload=()=>{const c=document.createElement('canvas');c.width=w;c.height=Math.round(w*280/260);c.getContext('2d').drawImage(I,0,0,c.width,c.height);c.toBlob(b=>{if(b)im.src=URL.createObjectURL(b);res()},'image/png')};I.onerror=res;I.src=im.src})));return w};
-      const V=[['mata baru (sekarang)',''],['mata lama (SVG blur)','svg'],['tanpa mata','pf-noeyes']];const rows=[];void bitmaps;
-      for(const [nm,cls] of V){box.innerHTML=nestHTML({live:true,svgEyes:cls==='svg'});box.dataset.k='uji';const n=box.firstChild;nestLive(n,{cap:$('nestCap')});n.scrollIntoView({block:'center'});let extra='';
+      const V=[['kanvas penuh (baru)','cv'],['DOM + mata kanvas','dom'],['DOM + mata SVG','svg'],['DOM tanpa mata','pf-noeyes']];const rows=[];void bitmaps;
+      for(const [nm,cls] of V){box.innerHTML=nestHTML({live:true,svgEyes:cls==='svg',dom:cls!=='cv'});box.dataset.k='uji';const n=box.firstChild;nestLive(n,{cap:$('nestCap')});n.scrollIntoView({block:'center'});let extra='';
         if(cls==='pf-noeyes')n.classList.add(cls);
         out.textContent=`Mengukur "${nm}"… jangan sentuh layar (${rows.length+1}/${V.length})`;await wait(900);
         const a=await meas(3000),b=n.querySelector('.ns-egg').getBoundingClientRect(),tap=i=>n.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:b.left+b.width*(.35+.1*i),clientY:b.top+b.height*.55}));

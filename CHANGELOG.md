@@ -15,6 +15,11 @@
 - **Bagikan kartu ke Story**: kartu PNG bisa langsung dibagikan lewat menu bagikan HP (muncul hanya kalau browser mendukung berbagi file). Kalau browser menolak karena ketukan sudah kedaluwarsa, tombol meminta ketuk sekali lagi.
 - Batasan web: tidak bisa membuka editor Story Instagram langsung; jalurnya menu bagikan HP. Belum diuji di iPhone/Android asli (server: Chromium, hasil MP4 H.264 + Opus; Chrome/Safari asli biasanya memakai AAC).
 
+### Telur bayangan di satu kanvas (putaran keempat, dari angka HP pemilik)
+- Uji ketiga di HP pemilik: diketuk 3x → mata kanvas 15, mata SVG 14, tanpa mata 6 frame patah; diagnostik menetas: frame panjang dengan skrip 0 ms dan gambar 30 ms. Artinya kode sudah ringan; yang berat adalah GPU HP menyusun puluhan lapisan bergerak (16 bayangan x aura, mata, transformasi) setiap kali telur bereaksi.
+- **Telur hidup kini satu kanvas** (`telur-kanvas.js`) untuk 16 bayangan dan semua efeknya (melayang, goyang per family, mengintip, condong, membesar dan bergetar saat marah, aura merah, mata dengan kelopak/warna/cahaya, kedip, lirik, tanda seru, gelombang perisai). Semua gerak disalin dari aturan CSS versi DOM (keyframe, durasi, easing). Latar (nebula, arus bintang, cahaya inti, semburat merah), kaca, kilau, retakan, dan guncangan telur tetap lapisan DOM. Dibandingkan berdampingan dengan versi DOM, tenang dan marah: sama.
+- Batas pengujian di server: Chromium di server tidak punya GPU, jadi kanvas digambar CPU dan disalin utuh tiap frame; hasil simulasinya untuk kanvas tidak bermakna (sebaliknya di HP, kanvas digambar GPU). Keputusan bawaan menunggu uji kelancaran di HP pemilik: kanvas vs DOM + mata kanvas vs DOM + mata SVG vs DOM tanpa mata.
+
 ### Ketukan telur: kode diperbaiki, mata kanvas (putaran ketiga, dari angka HP pemilik)
 - Uji kedua di HP pemilik: mata HTML + gambar cahaya SVG lebih berat (diam 4, diketuk 13 patah, terlama 647 ms) daripada mata SVG lama (0 / 12) dan tanpa mata (0 / 4). Gagal, dibatalkan.
 - Simulasi di server dicocokkan dengan HP pemilik: layar 360 px dengan kepadatan **3x** (sebelumnya diukur di 1x, itu sebabnya menyesatkan), CPU 8x lebih lambat. Urutan hasilnya sama dengan HP (mata HTML > mata SVG > tanpa mata), jadi dipakai untuk menyaring percobaan sebelum dikirim.
