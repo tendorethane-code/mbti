@@ -624,6 +624,8 @@ body.vid-open>:not(#vidBox){visibility:hidden}body.vid-open>:not(#vidBox) *{anim
 @keyframes nsShiver{0%,100%{transform:translate(0,0)}25%{transform:translate(1.5%,-1%)}50%{transform:translate(-1.5%,.5%)}75%{transform:translate(1%,1%)}}
 @keyframes nsShake{0%,70%,100%{transform:rotate(0)}74%{transform:rotate(-3deg)}78%{transform:rotate(3deg)}82%{transform:rotate(-2deg)}86%{transform:rotate(1deg)}}
 .nesthome{width:min(100%,400px);margin:0 auto}
+/* hanya untuk uji kelancaran di mode developer */
+.pf-noeyes .ns-ey{display:none}.pf-noanim .ns-dr,.pf-noanim .ns-bod,.pf-noanim .ns-neb,.pf-noanim .ns-flow{animation:none!important}.pf-noclip .ns-egg{overflow:visible;border-radius:0}
 .ns-cap{text-align:center;margin:10px auto 0;font-weight:800;font-size:16px;min-height:2.9em}.ns-cap small{display:block;color:var(--mute);font-weight:600;font-size:13px;margin-top:3px}
 @media(max-width:820px){.nesthome{width:min(86%,320px)}}
 @media(max-width:820px){.home{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "p" "f"}.home .p{margin:8px 0 4px}.hero,.grid2{grid-template-columns:minmax(0,1fr)}.all{grid-template-columns:minmax(0,1fr)}.fam{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1485,12 +1487,22 @@ function devPanel(){const p=$('devp');if(!devOn()){p.hidden=true;p.innerHTML='';
     <div class="devg">${DEV_MAP.map(t=>{const P=TYPE_PAL[t];return `<button type="button" data-dev-t="${t}" style="--a:${P[0]};--b:${P[1]}">${t}</button>`}).join('')}</div>`;
     p.querySelector('.devg').addEventListener('click',e=>{const b=e.target.closest('[data-dev-t]');if(!b)return;const t=b.dataset.devT,id=$('devId').value;devOpen({v:DATA_V,name:`Contoh ${t}-${id}`,c:canon(sampleAnswers(t,id,+$('devStr').value))})});
     {const a=$('devAq');try{a.value=sessionStorage.getItem('tesKepribadian.aq')||''}catch(e){}a.addEventListener('change',()=>{try{a.value?sessionStorage.setItem('tesKepribadian.aq',a.value):sessionStorage.removeItem('tesKepribadian.aq')}catch(e){}sfx.stop()})}
-    // Ukur kelancaran telur beranda di perangkat ini (diam 4 detik, lalu diketuk 3x): angka asli HP, bukan simulasi.
-    $('devPerf').addEventListener('click',async()=>{const out=$('devPerfOut'),n=document.querySelector('#nestHome .nest');if(!n)return;n.scrollIntoView({block:'center'});out.textContent='Mengukur… jangan sentuh layar (±9 detik).';
-      const meas=ms=>new Promise(r=>{const d=[];let l=0;const t0=performance.now();const f=t=>{if(l)d.push(t-l);l=t;if(t-t0<ms)requestAnimationFrame(f);else{d.sort((a,b)=>a-b);r({fps:Math.round(1000/d[d.length>>1]),p95:Math.round(d[Math.floor(d.length*.95)]),max:Math.round(d[d.length-1]),j:d.filter(x=>x>34).length})}};requestAnimationFrame(f)});
-      await new Promise(r=>setTimeout(r,900));const a=await meas(4000),b=n.querySelector('.ns-egg').getBoundingClientRect(),tap=i=>n.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:b.left+b.width*(.35+.1*i),clientY:b.top+b.height*.55}));
-      const pm=meas(3500);tap(0);setTimeout(()=>tap(1),450);setTimeout(()=>tap(2),900);const c=await pm;
-      out.textContent=`Telur diam: ${a.fps} fps, p95 ${a.p95} ms, terlama ${a.max} ms, frame >34 ms: ${a.j}. Diketuk 3x: ${c.fps} fps, p95 ${c.p95} ms, terlama ${c.max} ms, frame >34 ms: ${c.j}. (${navigator.hardwareConcurrency||'?'} inti, layar ${innerWidth}px x${devicePixelRatio})`});
+    // Uji kelancaran telur beranda di perangkat ini (angka asli HP, bukan simulasi). Tiap varian: diam 3 detik lalu diketuk 3x.
+    // Varian "tanpa X" hanya untuk mencari biang keroknya (tampilannya sementara berbeda); "siluet bitmap" tampilannya sama.
+    $('devPerf').addEventListener('click',async()=>{const out=$('devPerfOut'),box=$('nestHome');if(!box||!box.firstChild)return;const btn=$('devPerf');btn.disabled=true;
+      const meas=ms=>new Promise(r=>{const d=[];let l=0;const t0=performance.now();const f=t=>{if(l)d.push(t-l);l=t;if(t-t0<ms)requestAnimationFrame(f);else{d.sort((a,b)=>a-b);r({p95:Math.round(d[Math.floor(d.length*.95)]),max:Math.round(d[d.length-1]),j:d.filter(x=>x>34).length})}};requestAnimationFrame(f)});
+      const wait=ms=>new Promise(r=>setTimeout(r,ms));
+      // siluet bitmap: gambar SVG yang sama digambar sekali ke PNG (2x ukuran tampil x kepadatan layar, cukup untuk intip 1,9x)
+      const bitmaps=async n=>{const imgs=[...n.querySelectorAll('.ns-ch img')],w=Math.min(900,Math.ceil(imgs[0].getBoundingClientRect().width*devicePixelRatio*2.1));
+        await Promise.all(imgs.map(im=>new Promise(res=>{const I=new Image();I.onload=()=>{const c=document.createElement('canvas');c.width=w;c.height=Math.round(w*280/260);c.getContext('2d').drawImage(I,0,0,c.width,c.height);c.toBlob(b=>{if(b)im.src=URL.createObjectURL(b);res()},'image/png')};I.onerror=res;I.src=im.src})));return w};
+      const V=[['sekarang',''],['tanpa mata','pf-noeyes'],['tanpa gerak','pf-noanim'],['tanpa bingkai bulat','pf-noclip'],['siluet bitmap','bmp']];const rows=[];
+      for(const [nm,cls] of V){box.dataset.k='';renderHome();const n=box.firstChild;n.scrollIntoView({block:'center'});let extra='';
+        if(cls==='bmp')extra=' ('+(await bitmaps(n))+'px)';else if(cls)n.classList.add(cls);
+        out.textContent=`Mengukur "${nm}"… jangan sentuh layar (${rows.length+1}/${V.length})`;await wait(900);
+        const a=await meas(3000),b=n.querySelector('.ns-egg').getBoundingClientRect(),tap=i=>n.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:b.left+b.width*(.35+.1*i),clientY:b.top+b.height*.55}));
+        const pm=meas(3200);tap(0);setTimeout(()=>tap(1),450);setTimeout(()=>tap(2),900);const c=await pm;rows.push(`${nm}${extra}: diam ${a.j} patah (terlama ${a.max} ms) · diketuk ${c.j} patah (terlama ${c.max} ms)`);await wait(2800)}
+      box.dataset.k='';renderHome();btn.disabled=false;
+      out.innerHTML=`<b>Hasil uji (patah = frame lebih dari 34 ms)</b><br>${rows.map(esc).join('<br>')}<br><small>${navigator.hardwareConcurrency||'?'} inti · layar ${innerWidth}px ×${devicePixelRatio} · ${esc(navigator.userAgent.replace(/^.*?\(|\).*$/g,'').slice(0,60))}</small>`});
     $('devRnd').addEventListener('click',()=>devOpen({v:DATA_V,name:'Contoh acak',c:canon(randomAnswers())}));
     $('devOff').addEventListener('click',()=>{try{sessionStorage.removeItem(DEV_KEY)}catch(e){}if(location.hash==='#dev')clearHash();devPanel()})}
   p.hidden=false}
