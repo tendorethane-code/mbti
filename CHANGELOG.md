@@ -15,7 +15,15 @@
 - **Bagikan kartu ke Story**: kartu PNG bisa langsung dibagikan lewat menu bagikan HP (muncul hanya kalau browser mendukung berbagi file). Kalau browser menolak karena ketukan sudah kedaluwarsa, tombol meminta ketuk sekali lagi.
 - Batasan web: tidak bisa membuka editor Story Instagram langsung; jalurnya menu bagikan HP. Belum diuji di iPhone/Android asli (server: Chromium, hasil MP4 H.264 + Opus; Chrome/Safari asli biasanya memakai AAC).
 
-### Telur lebih ringan saat diketuk, kualitas tetap penuh
+### Telur dikembalikan ke versi yang lancar, video bisa disimpan
+- **Hasil di HP pemilik untuk versi "mata HTML + blur" (207326a): patah-patah parah di beranda maupun saat ketuk menetas.** Komponen telur (CSS + JS) dikembalikan persis ke versi `c54e7c2`, versi yang menurut pemilik "lumayan smooth tapi berasa". Pilihan mata di mode developer dihapus. Pelajaran: simulasi Chromium tanpa GPU di server tidak bisa dipakai untuk menilai kelancaran di HP; jangan rilis perubahan performa tanpa angka dari HP asli.
+- **Mode developer: tombol "Uji kelancaran telur"** mengukur telur beranda di perangkat itu sendiri (diam 4 detik, lalu diketuk 3x: fps, p95, frame terlama, jumlah frame > 34 ms), jadi perubahan performa berikutnya diputuskan dari angka HP asli.
+- **Penyebab "video tidak bisa disimpan" (terbukti)**: dialog video yang dibuka dari layar momen terungkap ikut disembunyikan oleh aturan yang menyembunyikan semua elemen lain selama layar terungkap tampil (`visibility: hidden`), jadi tombolnya ditekan tapi tidak ada yang terlihat. Diperbaiki; ada tes baru untuk alur ini.
+- Unduhan: tautan file dulu dihapus 2 detik setelah diketuk; untuk file besar (video ±15 MB) kini 2 menit, karena unduhan di HP bisa mulai belakangan.
+- Selama dialog video terbuka, halaman di belakangnya tidak digambar dan animasinya berhenti (tenaga HP untuk membuat video). Fokus keyboard kembali ke tempat semula saat dialog ditutup.
+- Kalau gagal, dialog video menampilkan keterangan teknis (jalur, kodek, alasan); di mode developer keterangan ini juga tampil saat berhasil.
+
+### (Dibatalkan) Telur lebih ringan saat diketuk, kualitas tetap penuh
 - Diagnostik dari HP pemilik (ketukan menetas 5x): skrip 0 ms, gambar berat (frame terlama 232 ms, 23 frame > 34 ms). Dugaan penyebab: 16 SVG mata dengan filter blur yang digambar ulang tiap frame selama kelopak dan warna mata bertransisi.
 - Permintaan pemilik: kualitas tidak boleh turun. Percobaan pertama (mata langsung berubah tanpa transisi, perisai tanpa pola jari-jari) **dibatalkan** karena menurunkan kualitas.
 - Sekarang: mata berupa elemen HTML (kelopak, lirikan, kedip bergerak halus di GPU, warna berganti halus lewat `@property`), cahaya mata = salinan mata yang sama diburamkan (cahaya hanya dari bagian mata yang terbuka, dibandingkan berdampingan dengan versi lama: sama). Perisai kembali dengan cincin bercahaya + jari-jari cahaya, digambar sekali sebagai gambar lalu hanya diperbesar dan dipudarkan.

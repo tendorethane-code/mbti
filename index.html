@@ -496,7 +496,7 @@ body.noscroll{overflow:hidden}
 .ungkap{position:fixed;inset:0;z-index:80;display:flex;padding:16px;overflow:auto;overscroll-behavior:contain;background:#06050c}
 .ungkap[hidden]{display:none}
 /* Selama momen terungkap, halaman di belakang tidak digambar dan animasinya berhenti (HP lemah tidak menggambar dua layar sekaligus). */
-body.ung-open>:not(#ungkap){visibility:hidden}body.ung-open>:not(#ungkap) *{animation-play-state:paused!important}
+body.vid-open>:not(#vidBox){visibility:hidden}body.vid-open>:not(#vidBox) *{animation-play-state:paused!important}body.ung-open>:not(#ungkap):not(#vidBox){visibility:hidden}body.ung-open>:not(#ungkap):not(#vidBox) *{animation-play-state:paused!important}
 .ungkap .sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .ung-in{position:relative;margin:auto;width:min(520px,calc(100vw - 32px),max(290px,calc((100vh - 110px)*.7)));width:min(520px,calc(100vw - 32px),max(290px,calc((100dvh - 110px)*.7)))}
 .ung-st{position:relative;aspect-ratio:3/4.3;border-radius:26px;overflow:hidden;color:#f4f1ff;isolation:isolate;container-type:inline-size;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
@@ -519,6 +519,7 @@ body.ung-open>:not(#ungkap){visibility:hidden}body.ung-open>:not(#ungkap) *{anim
 .vid-msg{margin:0;text-align:center;font-size:14px;line-height:1.45;color:#d8d2ee;min-height:2.9em}
 .vid-acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.vid-acts .btn{flex:1 1 160px}.vid-acts .btn[hidden]{display:none}
 .vid-acts .btn.ghost{color:#ecebf3;border-color:rgba(255,255,255,.3);background:transparent}
+.vid-diag{margin:0;font-size:11.5px;line-height:1.5;color:#8f89a8;text-align:center;word-break:break-word}.vid-diag[hidden]{display:none}
 .vid-tip{margin:0;font-size:12.5px;line-height:1.5;color:#bdb6d6;text-align:center}.vid-tip[hidden]{display:none}
 .ung-diag{margin:10px auto 0;max-width:460px;font-size:12px;line-height:1.5;color:#bdb6d6;text-align:center}.ung-diag[hidden]{display:none}
 .ung-st .u-sky{position:absolute;inset:0;pointer-events:none;opacity:.7;background-image:radial-gradient(1.2px 1.2px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 72% 12%,#fff 50%,transparent 51%),radial-gradient(1.4px 1.4px at 88% 40%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 22% 62%,#fff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 52% 88%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 8% 90%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 93% 82%,#fff 50%,transparent 51%),radial-gradient(1.3px 1.3px at 40% 30%,#fff 50%,transparent 51%)}
@@ -587,22 +588,13 @@ body.ung-open>:not(#ungkap){visibility:hidden}body.ung-open>:not(#ungkap) *{anim
 .ns-ch.back{width:19%;margin-left:-9.5%;margin-top:-10.5%;z-index:10;opacity:.85}
 .ns-ch.lit{z-index:24;opacity:1}
 .ns-bod{position:relative;transform-origin:50% 93%;transition:scale .25s cubic-bezier(.3,1.6,.5,1)}
-.ns-bod img{display:block;width:100%;height:auto;position:relative}
-.ns-ey,.ns-lk{position:absolute;inset:0;pointer-events:none}
-.ns-lk{transform:translate(var(--ex,0%),var(--ey,0%));transition:transform .25s ease-out}
-.ns-eye{position:absolute}
-.ns-ir{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:var(--ns-eye)}
-/* Cahaya = salinan mata yang sama (dengan kelopaknya) diburamkan, jadi cahaya hanya dari bagian mata yang terbuka, seperti versi filter SVG. */
-.ns-ir.ns-gw{filter:blur(2.6px);opacity:.95;transform:scale(1.25)}
+.ns-bod img,.ns-ey{display:block;width:100%;height:auto}.ns-bod img{position:relative}
+.ns-ey{position:absolute;inset:0;height:100%;overflow:visible;pointer-events:none}
+.ns-lk{transform:translate(var(--ex,0px),var(--ey,0px));transition:transform .25s ease-out}
+.ns-e{fill:var(--ns-eye);transform-box:fill-box;transform-origin:center;transition:fill .25s}
 /* Kelopak: setengah turun bawaan (tatapan dingin), menyipit saat diganggu, miring saat marah (kiri searah jarum jam, kanan sebaliknya). */
-b.ns-lid{position:absolute;left:-40%;width:180%;top:-80%;height:100%;background:#05040b;transform-origin:50% 100%;transform:translateY(var(--ld,0%)) rotate(calc(var(--lr,0deg) * var(--sg,1)));transition:transform .22s cubic-bezier(.3,1.4,.5,1)}
-/* Warna mata berganti halus (putih → jingga → merah); tanpa @property (browser lama) warnanya langsung berganti. */
-@property --ns-eye{syntax:'<color>';inherits:true;initial-value:#fff1c4}
-.nest{transition:--ns-eye .25s}
-.ns-eye.r .ns-lid{--sg:-1}
-.ey-svg svg.ns-ey{display:block;width:100%;height:100%;overflow:visible}
-.ey-svg .ns-e{fill:var(--ns-eye);transform-box:fill-box;transform-origin:center;transition:fill .25s}
-rect.ns-lid{fill:#05040b;transform-box:fill-box;transform-origin:50% 100%;transform:translateY(var(--ld,0%)) rotate(calc(var(--lr,0deg) * var(--sg,1)));transition:transform .22s cubic-bezier(.3,1.4,.5,1)}rect.ns-lid.r{--sg:-1}
+.ns-lid{fill:#05040b;transform-box:fill-box;transform-origin:50% 100%;transform:translateY(var(--ld,0%)) rotate(calc(var(--lr,0deg) * var(--sg,1)));transition:transform .22s cubic-bezier(.3,1.4,.5,1)}
+.ns-lid.r{--sg:-1}
 .ns-aura{position:absolute;inset:4% 2% -2%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,40,30,.85),rgba(255,40,30,0));opacity:0;transition:opacity .3s}
 .ns-qm{position:absolute;left:50%;top:-14%;transform:translateX(-50%);font-weight:800;font-size:clamp(12px,3.6vw,20px);color:#ffcf7a;text-shadow:0 0 10px rgba(255,170,80,.9);opacity:0;pointer-events:none}
 .nest.m1{--ld:30%}
@@ -610,7 +602,9 @@ rect.ns-lid{fill:#05040b;transform-box:fill-box;transform-origin:50% 100%;transf
 .nest.m3{--ld:30%;--lr:30deg;--ns-eye:#ff2a2a}
 .nest.m2 .ns-bod{scale:1.06}.nest.m3 .ns-bod{scale:1.12}
 .nest.m3 .ns-aura{opacity:.8}.nest.m3 .ns-red{opacity:1}
-.ns-bar{z-index:26;pointer-events:none;background:var(--ns-bar-w) center/100% 100% no-repeat;will-change:transform,opacity}.ns-bar.hot{background-image:var(--ns-bar-h)}
+.ns-bar{width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;z-index:26;pointer-events:none;border:2px solid rgba(255,236,200,.95);
+  background:repeating-conic-gradient(rgba(255,236,200,0) 0 9deg,rgba(255,236,200,.55) 9deg 11deg);-webkit-mask:radial-gradient(closest-side,transparent 35%,#000 60%,transparent);mask:radial-gradient(closest-side,transparent 35%,#000 60%,transparent);box-shadow:0 0 24px rgba(255,220,160,.8)}
+.ns-bar.hot{border-color:rgba(255,90,70,.95);background:repeating-conic-gradient(rgba(255,80,60,0) 0 9deg,rgba(255,80,60,.6) 9deg 11deg);box-shadow:0 0 28px rgba(255,60,40,.85)}
 @media(prefers-reduced-motion:no-preference){
   .nest.live .ns-neb{animation:nsSpin 40s linear infinite}
   .nest.live .ns-flow{animation:nsRise 14s linear infinite}.nest.live .ns-flow.f2{animation-duration:22s}
@@ -739,7 +733,7 @@ try{var t=localStorage.getItem("tesKepribadian.theme");if(t==="light"||t==="dark
 <div class="vid-st"><canvas id="vidCv" width="720" height="1280" aria-label="Video sedang direkam"></canvas><video id="vidV" playsinline loop controls hidden></video></div>
 <div class="vid-bar" aria-hidden="true"><i id="vidBar"></i></div><p class="vid-msg" id="vidMsg" role="status"></p>
 <div class="vid-acts"><button type="button" class="btn" id="vidShare" hidden>Bagikan ke Story</button><button type="button" class="btn ghost" id="vidSave" hidden>Simpan video</button></div>
-<p class="vid-tip" id="vidTip" hidden></p></div></div>
+<p class="vid-tip" id="vidTip" hidden></p><p class="vid-diag" id="vidDiag" hidden></p></div></div>
 <section class="sheet noprint" id="histSheet" role="dialog" aria-modal="true" aria-labelledby="histTitle"><div class="wrap"><div class="sheet-h"><h2 id="histTitle">Riwayat tes</h2><button type="button" class="sheet-x" data-close aria-label="Tutup">&times;</button></div><div id="hist" class="hist"></div></div></section>
 <main id="home" class="band"><div class="wrap devp" id="devp" hidden></div><div class="wrap home">
 <div class="t">
@@ -1020,39 +1014,28 @@ const NEST_SPOT=[[40,19,1],[61,21,1],[27,35,0],[50,33,1],[72,36,0],[19,52,1],[40
 const NEST_CR=['M27 12L32 19L28 24L33 29','M76 15L71 22L75 27L70 33','M4 50L12 53L9 59L15 63','M96 54L89 58L92 64L86 68','M16 30L23 34L19 40L25 44','M84 34L77 38L82 44L76 48','M30 92L35 86L41 90L46 84','M70 93L64 87L59 91L54 85'];
 const NEST_MAD=['Hm?','Mereka tidak suka diganggu.','Tak tersentuh.'];
 let nestN=0;
-// Gambar gelombang "perisai" (cincin bercahaya + jari-jari cahaya), dibuat sekali sebagai SVG lalu hanya diperbesar dan dipudarkan di GPU.
-{const bar=(spoke,ring)=>{let d='';for(let i=0;i<36;i++){const a=i*Math.PI/18,b=(i*10+2)*Math.PI/180,P=v=>(100+100*v).toFixed(1);d+=`M100 100L${P(Math.cos(a))} ${P(Math.sin(a))}L${P(Math.cos(b))} ${P(Math.sin(b))}Z`}
-  return `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><radialGradient id="m"><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="k"><circle cx="100" cy="100" r="100" fill="url(#m)"/></mask><filter id="g" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter></defs><path d="${d}" fill="${spoke}" mask="url(#k)"/><circle cx="100" cy="100" r="86" fill="none" stroke="${ring}" stroke-width="14" filter="url(#g)" opacity=".8"/><circle cx="100" cy="100" r="86" fill="none" stroke="${ring}" stroke-width="5"/></svg>`)}")`};
-  const st=document.documentElement.style;st.setProperty('--ns-bar-w',bar('rgba(255,236,200,.55)','rgba(255,236,200,.95)'));st.setProperty('--ns-bar-h',bar('rgba(255,80,60,.6)','rgba(255,90,70,.95)'))}
 const nestCracks=n=>NEST_CR.slice(0,n).map(d=>`<path d="${d}" fill="none" stroke="#ffe9a8" stroke-width="5" opacity=".35" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="${d}" fill="none" stroke="#fff6d6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`).join('');
-// Mata = elemen HTML (bukan SVG): kelopak, lirikan, dan kedip bergerak di GPU dengan transisi halus, warna mata berganti lewat @property.
-// Dulu SVG dengan filter blur: tiap frame transisi digambar ulang 16 kali dan membuat ketukan patah di HP.
-// Koordinat dari viewBox siluet (-30 -30 260 280), jadi posisi mata pas di atas gambar siluet.
-function nestEyes(t){const E=KARAKTER.eyes(t),pc=(v,d)=>(v/d*100).toFixed(2)+'%';
-  return `<span class="ns-ey" aria-hidden="true"><span class="ns-lk">${E.map(([x,y,rx,ry],j)=>`<i class="ns-eye ${j?'r':'l'}" style="left:${pc(x-rx+30,260)};top:${pc(y-ry+30,280)};width:${pc(rx*2,260)};height:${pc(ry*2,280)}"><b class="ns-ir ns-gw"><b class="ns-lid"></b></b><b class="ns-ir"><b class="ns-lid"></b></b></i>`).join('')}</span></span>`}
-// Mode developer: mata versi SVG + filter blur (versi 3 Des pagi), untuk membandingkan kelancaran di HP asli. Tampilannya sama.
-const nestSvgEyes=()=>{try{return sessionStorage.getItem('tesKepribadian.mata')==='svg'}catch(e){return false}};
-function nestEyesSvg(t,id,i){const E=KARAKTER.eyes(t),k=`${id}-${i}`;
+function nestEyes(t,id,i){const E=KARAKTER.eyes(t),k=`${id}-${i}`;
   return `<svg class="ns-ey" viewBox="-30 -30 260 280" aria-hidden="true"><defs>${E.map(([x,y,rx,ry],j)=>`<clipPath id="nc${k}-${j}"><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/></clipPath>`).join('')}<filter id="ng${k}" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`+
     `<g class="ns-lk"><g filter="url(#ng${k})">${E.map(([x,y,rx,ry],j)=>`<g clip-path="url(#nc${k}-${j})"><ellipse class="ns-e" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/><rect class="ns-lid ${j?'r':'l'}" x="${(x-rx*1.8).toFixed(1)}" y="${(y-ry*2.6).toFixed(1)}" width="${(rx*3.6).toFixed(1)}" height="${(ry*2).toFixed(1)}"/></g>`).join('')}</g></g></svg>`}
 // o: live (bergerak + mata hidup), p (0..1 terisi), k (retakan), lit (tipe yang menyala setelah menetas), cls (kelas tambahan, mis. 'ready')
-function nestHTML(o={}){const id=++nestN,live=!!o.live,p=Math.max(0,Math.min(1,+o.p||0)),sv=live&&nestSvgEyes();
+function nestHTML(o={}){const id=++nestN,live=!!o.live,p=Math.max(0,Math.min(1,+o.p||0));
   const ch=NEST_ORD.map((t,i)=>{const [x,y,fr]=NEST_SPOT[i],f=KARAKTER.fam(t),lit=o.lit===t;
-    return `<div class="ns-ch f-${f}${fr?'':' back'}${lit?' lit':''}" data-t="${t}" style="--x:${x}%;--y:${y}%;--d:${6+(i*7)%5}s;--dl:-${((i*1.7)%7).toFixed(1)}s"><div class="ns-dr"><div class="ns-pk"><div class="ns-bod">${live&&!lit?'<i class="ns-aura"></i>':''}<img alt="" decoding="async" src="${KARAKTER.sil(t,{eyes:!live,lit})}">${live&&!lit?(sv?nestEyesSvg(t,id,i):nestEyes(t))+'<b class="ns-qm">!</b>':''}</div></div></div></div>`}).join('');
-  return `<div class="nest${live?' live':''}${sv?' ey-svg':''}${o.cls?' '+o.cls:''}" data-nest="${id}" role="img" aria-label="Telur kaca berisi 16 bayangan tipe kepribadian${o.lit?', bayanganmu '+o.lit+' menyala':''}"><div class="ns-sh"></div><div class="ns-egg" style="--ns-gl:${(.05+.4*p).toFixed(2)};--ns-st:${(.45+.5*p).toFixed(2)}"><div class="ns-neb"></div><div class="ns-flow"></div><div class="ns-flow f2"></div><div class="ns-core"></div><div class="ns-red"></div>${ch}<svg class="ns-cr" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${nestCracks(o.k|0)}</svg><div class="ns-shine"></div></div></div>`}
+    return `<div class="ns-ch f-${f}${fr?'':' back'}${lit?' lit':''}" data-t="${t}" style="--x:${x}%;--y:${y}%;--d:${6+(i*7)%5}s;--dl:-${((i*1.7)%7).toFixed(1)}s"><div class="ns-dr"><div class="ns-pk"><div class="ns-bod">${live&&!lit?'<i class="ns-aura"></i>':''}<img alt="" decoding="async" src="${KARAKTER.sil(t,{eyes:!live,lit})}">${live&&!lit?nestEyes(t,id,i)+'<b class="ns-qm">!</b>':''}</div></div></div></div>`}).join('');
+  return `<div class="nest${live?' live':''}${o.cls?' '+o.cls:''}" data-nest="${id}" role="img" aria-label="Telur kaca berisi 16 bayangan tipe kepribadian${o.lit?', bayanganmu '+o.lit+' menyala':''}"><div class="ns-sh"></div><div class="ns-egg" style="--ns-gl:${(.05+.4*p).toFixed(2)};--ns-st:${(.45+.5*p).toFixed(2)}"><div class="ns-neb"></div><div class="ns-flow"></div><div class="ns-flow f2"></div><div class="ns-core"></div><div class="ns-red"></div>${ch}<svg class="ns-cr" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${nestCracks(o.k|0)}</svg><div class="ns-shine"></div></div></div>`}
 // Perbarui cahaya dan retakan tanpa menggambar ulang siluetnya.
 function nestSet(n,p,k){const e=n&&n.querySelector('.ns-egg');if(!e)return;p=Math.max(0,Math.min(1,+p||0));e.style.setProperty('--ns-gl',(.05+.4*p).toFixed(2));e.style.setProperty('--ns-st',(.45+.5*p).toFixed(2));const c=n.querySelector('.ns-cr'),h=nestCracks(k|0);if(c.innerHTML!==h)c.innerHTML=h}
 // Hidupkan telur: mata berkedip dan melirik ke jari/kursor, sesekali satu bayangan mendekat ke kaca, diketuk = makin marah.
 // o.cap: elemen keterangan (teks marah sementara, lalu kembali), o.tap:false kalau ketukan diatur pemanggil (menetas).
 function nestLive(n,o={}){if(!n||n.dataset.on)return n&&n._api;n.dataset.on='1';
-  const svE=n.classList.contains('ey-svg'),egg=n.querySelector('.ns-egg'),chs=[...n.querySelectorAll('.ns-ch:not(.lit)')],lk=chs.map(c=>c.querySelector('.ns-lk')),pk=chs.map(c=>c.querySelector('.ns-pk'));
-  const alive=()=>n.isConnected,idle=()=>!document.hidden&&!n.classList.contains('off')&&!document.body.classList.contains('ung-open')&&!calm();
+  const egg=n.querySelector('.ns-egg'),chs=[...n.querySelectorAll('.ns-ch:not(.lit)')],lk=chs.map(c=>c.querySelector('.ns-lk')),pk=chs.map(c=>c.querySelector('.ns-pk'));
+  const alive=()=>n.isConnected,idle=()=>!document.hidden&&!n.classList.contains('off')&&!document.body.classList.contains('ung-open')&&!document.body.classList.contains('vid-open')&&!calm();
   let pt=null,raf=0,mood=0,coolT=0,capT=0,capBase=null;
   if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>n.classList.toggle('off',!e.isIntersecting)));io.observe(n)}
-  const look=()=>{raf=0;if(!alive())return;chs.forEach((c,i)=>{const g=lk[i];if(!g)return;let ex=0,ey=0;if(pt){const b=c.getBoundingClientRect(),dx=pt[0]-(b.left+b.width/2),dy=pt[1]-(b.top+b.height*.45),L=Math.hypot(dx,dy)||1;ex=dx/L*1.73;ey=dy/L*1.07}const u=svE?'px':'%',k=svE?2.6:1;g.style.setProperty('--ex',(ex*k).toFixed(2)+u);g.style.setProperty('--ey',(ey*k*1.05).toFixed(2)+u)})};
+  const look=()=>{raf=0;if(!alive())return;chs.forEach((c,i)=>{const g=lk[i];if(!g)return;let ex=0,ey=0;if(pt){const b=c.getBoundingClientRect(),dx=pt[0]-(b.left+b.width/2),dy=pt[1]-(b.top+b.height*.45),L=Math.hypot(dx,dy)||1;ex=dx/L*4.5;ey=dy/L*3}g.style.setProperty('--ex',ex.toFixed(2)+'px');g.style.setProperty('--ey',ey.toFixed(2)+'px')})};
   const aim=(x,y)=>{pt=x==null?null:[x,y];if(!raf)raf=requestAnimationFrame(look)};
   n.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')aim(e.clientX,e.clientY)});n.addEventListener('pointerleave',()=>setTimeout(()=>{if(!mood)aim(null)},600));
-  const blink=i=>{if(!alive())return;if(idle()&&mood<3)chs[i].querySelectorAll('.ns-ir,.ns-e').forEach(e=>e.animate([{transform:'scaleY(1)'},{transform:'scaleY(.08)'},{transform:'scaleY(1)'}],{duration:170,easing:'ease-in-out'}));setTimeout(()=>blink(i),1800+Math.random()*5200)};
+  const blink=i=>{if(!alive())return;if(idle()&&mood<3)chs[i].querySelectorAll('.ns-e').forEach(e=>e.animate([{transform:'scaleY(1)'},{transform:'scaleY(.08)'},{transform:'scaleY(1)'}],{duration:170,easing:'ease-in-out'}));setTimeout(()=>blink(i),1800+Math.random()*5200)};
   chs.forEach((_,i)=>setTimeout(()=>blink(i),Math.random()*4000));
   const peek=()=>{if(!alive())return;if(idle()&&!mood&&chs.length){const i=(Math.random()*chs.length)|0,c=chs[i],r=egg.getBoundingClientRect(),b=c.getBoundingClientRect(),tx=(r.left+r.width/2-(b.left+b.width/2))*.6,ty=(r.top+r.height/2-(b.top+b.height/2))*.6;
       c.style.zIndex=28;const a=pk[i].animate([{transform:'none'},{transform:`translate(${tx}px,${ty}px) scale(1.9)`,offset:.3},{transform:`translate(${tx}px,${ty}px) scale(1.95)`,offset:.75},{transform:'none'}],{duration:3600,easing:'cubic-bezier(.4,0,.3,1)'});a.onfinish=a.oncancel=()=>{c.style.zIndex=''}}
@@ -1062,8 +1045,8 @@ function nestLive(n,o={}){if(!n||n.dataset.on)return n&&n._api;n.dataset.on='1';
   // Marah: level 1..3. Mata menatap titik ketuk, kelopak turun/miring, warna mata naik, gelombang "perisai" di kaca, semua condong menantang ke arah jari.
   const anger=(x,y,lv)=>{if(!alive())return;mood=Math.min(3,lv||mood+1);n.classList.remove('m1','m2','m3');n.classList.add('m'+mood);aim(x,y);clearTimeout(coolT);
     coolT=setTimeout(()=>{n.classList.remove('m1','m2','m3');mood=0;aim(null)},2600);if(calm())return;
-    const r=egg.getBoundingClientRect(),bx=x-r.left,by=y-r.top,bar=document.createElement('i'),D=Math.round(r.width*(mood>2?2.7:1.7));bar.className='ns-bar'+(mood>1?' hot':'');Object.assign(bar.style,{left:bx+'px',top:by+'px',width:D+'px',height:D+'px',margin:`${-D/2}px 0 0 ${-D/2}px`});egg.appendChild(bar);
-    bar.animate([{transform:'scale(.025)',opacity:1},{transform:'scale(1)',opacity:0}],{duration:mood>2?750:600,easing:'cubic-bezier(.15,.7,.3,1)'}).onfinish=()=>bar.remove();
+    const r=egg.getBoundingClientRect(),bx=x-r.left,by=y-r.top,bar=document.createElement('i');bar.className='ns-bar'+(mood>1?' hot':'');bar.style.left=bx+'px';bar.style.top=by+'px';egg.appendChild(bar);
+    bar.animate([{transform:'scale(.3)',opacity:1},{transform:`scale(${(r.width/(mood>2?9:14)).toFixed(1)})`,opacity:0}],{duration:mood>2?750:600,easing:'cubic-bezier(.15,.7,.3,1)'}).onfinish=()=>bar.remove();
     egg.animate(mood>2?[0,-3,3,-2.5,2.5,-1.5,1,0].map(d=>({transform:`rotate(${d}deg) translateX(${d*.6}px)`})):[{transform:'rotate(0)'},{transform:'rotate(-2.5deg) scale(1.015)'},{transform:'rotate(1.5deg)'},{transform:'rotate(0)'}],{duration:mood>2?560:420,easing:'ease-out'});
     const near=[];chs.forEach((c,i)=>{const b=c.getBoundingClientRect(),dx=x-(b.left+b.width/2),dy=y-(b.top+b.height/2),L=Math.hypot(dx,dy)||1,f=r.width*(.025+.025*mood);near.push([L,i]);
       pk[i].animate([{transform:'none'},{transform:`translate(${(dx/L*f).toFixed(1)}px,${(dy/L*f).toFixed(1)}px)`,offset:.3},{transform:'none'}],{duration:520,delay:L*.35,easing:'cubic-bezier(.3,1.5,.5,1)'})});
@@ -1498,11 +1481,16 @@ const devOn=()=>{try{if(location.hash==='#dev')sessionStorage.setItem(DEV_KEY,'1
 const devOpen=d=>{location.hash='h='+encodeShare(d);openShared()};
 function devPanel(){const p=$('devp');if(!devOn()){p.hidden=true;p.innerHTML='';return}
   if(!p.innerHTML){p.innerHTML=`<div class="devh"><b>Mode developer</b><span>Hasil dari jawaban contoh, dibuka dalam mode lihat. Jawaban dan riwayatmu tidak tersentuh.</span></div>
-    <div class="devo"><label>Identitas <select id="devId"><option value="T">T (Turbulent)</option><option value="A">A (Assertive)</option></select></label><label>Jawaban <select id="devStr"><option value="2">Jelas</option><option value="1">Tipis (hasil ketat)</option></select></label><label>Mata telur <select id="devEye"><option value="">HTML (baru)</option><option value="svg">SVG + blur (lama)</option></select></label><label>Musik <select id="devAq"><option value="">Rekaman (otomatis)</option><option value="penuh">Sintesis penuh</option><option value="ringan">Sintesis ringan</option></select></label><button type="button" id="devRnd">Acak</button><button type="button" id="devOff">Tutup mode developer</button></div>
+    <div class="devo"><label>Identitas <select id="devId"><option value="T">T (Turbulent)</option><option value="A">A (Assertive)</option></select></label><label>Jawaban <select id="devStr"><option value="2">Jelas</option><option value="1">Tipis (hasil ketat)</option></select></label><label>Musik <select id="devAq"><option value="">Rekaman (otomatis)</option><option value="penuh">Sintesis penuh</option><option value="ringan">Sintesis ringan</option></select></label><button type="button" id="devRnd">Acak</button><button type="button" id="devPerf">Uji kelancaran telur</button><button type="button" id="devOff">Tutup mode developer</button></div><p class="mute" id="devPerfOut" style="font-size:13px;margin:6px 0 0"></p>
     <div class="devg">${DEV_MAP.map(t=>{const P=TYPE_PAL[t];return `<button type="button" data-dev-t="${t}" style="--a:${P[0]};--b:${P[1]}">${t}</button>`}).join('')}</div>`;
     p.querySelector('.devg').addEventListener('click',e=>{const b=e.target.closest('[data-dev-t]');if(!b)return;const t=b.dataset.devT,id=$('devId').value;devOpen({v:DATA_V,name:`Contoh ${t}-${id}`,c:canon(sampleAnswers(t,id,+$('devStr').value))})});
-    {const a=$('devEye');try{a.value=sessionStorage.getItem('tesKepribadian.mata')||''}catch(e){}a.addEventListener('change',()=>{try{a.value?sessionStorage.setItem('tesKepribadian.mata',a.value):sessionStorage.removeItem('tesKepribadian.mata')}catch(e){}const b=$('nestHome');if(b){b.dataset.k='';renderHome()}})}
     {const a=$('devAq');try{a.value=sessionStorage.getItem('tesKepribadian.aq')||''}catch(e){}a.addEventListener('change',()=>{try{a.value?sessionStorage.setItem('tesKepribadian.aq',a.value):sessionStorage.removeItem('tesKepribadian.aq')}catch(e){}sfx.stop()})}
+    // Ukur kelancaran telur beranda di perangkat ini (diam 4 detik, lalu diketuk 3x): angka asli HP, bukan simulasi.
+    $('devPerf').addEventListener('click',async()=>{const out=$('devPerfOut'),n=document.querySelector('#nestHome .nest');if(!n)return;n.scrollIntoView({block:'center'});out.textContent='Mengukur… jangan sentuh layar (±9 detik).';
+      const meas=ms=>new Promise(r=>{const d=[];let l=0;const t0=performance.now();const f=t=>{if(l)d.push(t-l);l=t;if(t-t0<ms)requestAnimationFrame(f);else{d.sort((a,b)=>a-b);r({fps:Math.round(1000/d[d.length>>1]),p95:Math.round(d[Math.floor(d.length*.95)]),max:Math.round(d[d.length-1]),j:d.filter(x=>x>34).length})}};requestAnimationFrame(f)});
+      await new Promise(r=>setTimeout(r,900));const a=await meas(4000),b=n.querySelector('.ns-egg').getBoundingClientRect(),tap=i=>n.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:b.left+b.width*(.35+.1*i),clientY:b.top+b.height*.55}));
+      const pm=meas(3500);tap(0);setTimeout(()=>tap(1),450);setTimeout(()=>tap(2),900);const c=await pm;
+      out.textContent=`Telur diam: ${a.fps} fps, p95 ${a.p95} ms, terlama ${a.max} ms, frame >34 ms: ${a.j}. Diketuk 3x: ${c.fps} fps, p95 ${c.p95} ms, terlama ${c.max} ms, frame >34 ms: ${c.j}. (${navigator.hardwareConcurrency||'?'} inti, layar ${innerWidth}px x${devicePixelRatio})`});
     $('devRnd').addEventListener('click',()=>devOpen({v:DATA_V,name:'Contoh acak',c:canon(randomAnswers())}));
     $('devOff').addEventListener('click',()=>{try{sessionStorage.removeItem(DEV_KEY)}catch(e){}if(location.hash==='#dev')clearHash();devPanel()})}
   p.hidden=false}
@@ -1527,29 +1515,30 @@ window.addEventListener('hashchange',()=>{if(!openShared()&&view)renderHome()});
 // navigator.share harus dipanggil dari ketukan: kalau browser menolak karena ketukannya sudah "kedaluwarsa", minta ketuk sekali lagi.
 const canShareFile=f=>{try{return !!(navigator.canShare&&navigator.share&&navigator.canShare({files:[f]}))}catch(e){return false}};
 async function shareFile(file,title){if(!canShareFile(file))return 'none';try{await navigator.share({files:[file],title});return 'ok'}catch(e){return e&&e.name==='AbortError'?'cancel':e&&e.name==='NotAllowedError'?'again':'fail'}}
-const vid={sig:null,file:null,url:''};
-function vidClose(){const b=$('vidBox');if(b.hidden)return;if(vid.sig)vid.sig.stop=true;const v=$('vidV');try{v.pause()}catch(e){}v.removeAttribute('src');try{v.load()}catch(e){}if(vid.url)URL.revokeObjectURL(vid.url);vid.url='';vid.file=null;b.hidden=true;if(!document.querySelector('.sheet.open')&&$('ungkap').hidden)document.body.classList.remove('noscroll')}
+const vid={sig:null,file:null,url:'',back:null};
+function vidClose(){const b=$('vidBox');if(b.hidden)return;if(vid.sig)vid.sig.stop=true;const v=$('vidV');try{v.pause()}catch(e){}v.removeAttribute('src');try{v.load()}catch(e){}if(vid.url)URL.revokeObjectURL(vid.url);vid.url='';vid.file=null;b.hidden=true;document.body.classList.remove('vid-open');if(!document.querySelector('.sheet.open')&&$('ungkap').hidden)document.body.classList.remove('noscroll');if(vid.back&&vid.back.isConnected&&vid.back.focus)vid.back.focus({preventScroll:true});vid.back=null}
 // o: {type, fits, name}. Dipanggil langsung dari ketukan (izin suara browser).
-function openVid(o){const b=$('vidBox'),cv=$('vidCv'),v=$('vidV'),msg=$('vidMsg'),bar=$('vidBar'),sh=$('vidShare'),sv=$('vidSave'),tip=$('vidTip');
-  b.hidden=false;document.body.classList.add('noscroll');cv.hidden=false;v.hidden=true;sh.hidden=sv.hidden=tip.hidden=true;bar.style.width='0';$('vidX').focus({preventScroll:true});
+function openVid(o){vid.back=document.activeElement;const b=$('vidBox'),cv=$('vidCv'),v=$('vidV'),msg=$('vidMsg'),bar=$('vidBar'),sh=$('vidShare'),sv=$('vidSave'),tip=$('vidTip');
+  b.hidden=false;document.body.classList.add('noscroll','vid-open');cv.hidden=false;v.hidden=true;sh.hidden=sv.hidden=tip.hidden=true;$('vidDiag').hidden=true;bar.style.width='0';$('vidX').focus({preventScroll:true});
   if(!(window.REVEAL_VIDEO&&REVEAL_VIDEO.supported())){msg.textContent='Browser ini belum bisa membuat video. Coba Chrome atau Safari versi terbaru, atau rekam layar saat momen terungkap.';return}
   sfx.stop();let ac=null;try{const A=window.AudioContext||window.webkitAudioContext;if(A&&sfx.on){ac=new A();if(ac.resume)ac.resume().catch(()=>{})}}catch(e){ac=null}
-  msg.textContent='Menyiapkan…';const sig=vid.sig={stop:false},D=REVEAL_VIDEO.DUR;
-  REVEAL_VIDEO.record(cv,{...o,site:siteName(),mus:sfx.musFile,sound:sfx.on,ac,signal:sig,
+  msg.textContent='Menyiapkan…';const sig=vid.sig={stop:false},D=REVEAL_VIDEO.DUR,log=[];
+  const diag=()=>{const d=$('vidDiag');d.textContent='Teknis: '+log.join(' · ');d.hidden=!log.length};
+  REVEAL_VIDEO.record(cv,{...o,site:siteName(),mus:sfx.musFile,sound:sfx.on,ac,signal:sig,log,
     // 'wc': disusun frame demi frame (selalu mulus, kecepatan tergantung HP); 'mr': direkam langsung selama 15 detik
     onProgress:(k,m)=>{bar.style.width=(k*100).toFixed(1)+'%';msg.textContent=m==='wc'?`Membuat video kualitas penuh (1080×1920)… ${Math.round(k*100)}%. Biarkan layar ini tetap terbuka.`:`Merekam… ${Math.min(Math.ceil(k*D),Math.round(D))} dari ${Math.round(D)} detik. Biarkan layar ini tetap terbuka.`}})
-  .then(f=>{if(!f||sig.stop)return;vid.file=f;vid.url=URL.createObjectURL(f);v.src=vid.url;v.hidden=false;cv.hidden=true;v.muted=true;v.play().catch(()=>{});
+  .then(f=>{if(!f||sig.stop)return;log.push(`${f.type} ${(f.size/1048576).toFixed(1)} MB`);if(devOn())diag();vid.file=f;vid.url=URL.createObjectURL(f);v.src=vid.url;v.hidden=false;cv.hidden=true;v.muted=true;v.play().catch(()=>{});
     const mp4=f.type==='video/mp4',share=canShareFile(f);sh.hidden=!share;sv.hidden=false;sv.textContent=share?'Simpan video':'Unduh video';
     msg.textContent=share?'Videonya siap. Ketuk Bagikan, pilih Instagram, lalu Story.':'Videonya siap. Unduh, lalu unggah ke Story dari galeri.';
     tip.hidden=false;tip.textContent=(mp4?'':'Format WebM: beberapa aplikasi (termasuk Instagram) mungkin tidak menerimanya. Kalau gagal, coba buat videonya dari Safari atau Chrome terbaru. ')+'Kalau Instagram tidak muncul di menu bagikan, simpan videonya dulu, lalu unggah dari galeri lewat Instagram.'})
-  .catch(()=>{if(!sig.stop)msg.textContent='Gagal membuat video di browser ini. Coba lagi, atau rekam layar saat momen terungkap.'})
+  .catch(e=>{if(sig.stop)return;log.push('gagal: '+((e&&(e.name||'')+' '+(e.message||''))||e));diag();msg.textContent='Gagal membuat video di browser ini. Kirim screenshot keterangan teknis di bawah supaya bisa diperbaiki, atau rekam layar saat momen terungkap.'})
   .finally(()=>{if(ac)try{ac.close().catch(()=>{})}catch(e){}})}
 $('vidX').addEventListener('click',vidClose);
 $('vidBox').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();vidClose()}});
 $('vidShare').addEventListener('click',async()=>{if(!vid.file)return;const r=await shareFile(vid.file,'Peta Kepribadian');
   $('vidMsg').textContent=r==='ok'?'Terkirim. Di Instagram, pilih Story.':r==='again'?'Ketuk Bagikan sekali lagi.':r==='cancel'?'':'Tidak bisa membuka menu bagikan. Pakai Simpan video.'});
-$('vidSave').addEventListener('click',()=>{if(!vid.file)return;dl(vid.file,vid.file.name);$('vidMsg').textContent='Video diunduh. Di iPhone/iPad ada di aplikasi File (Unduhan); supaya masuk Galeri/Foto, pakai Bagikan lalu Simpan Video.'});
-function dl(blob,fname){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+$('vidSave').addEventListener('click',()=>{if(!vid.file)return;try{dl(vid.file,vid.file.name)}catch(e){$('vidMsg').textContent='Gagal mengunduh: '+(e&&e.message||e);return}$('vidMsg').textContent='Video diunduh. Di iPhone/iPad ada di aplikasi File (Unduhan); supaya masuk Galeri/Foto, pakai Bagikan lalu Simpan Video.'});
+function dl(blob,fname){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},blob.size>2e6?120000:4000)}
 const li=x=>`<li${x.w>=3?' class="sp"':''}>${esc(x.t)}${x.q?`<span class="quote">${esc(x.q)}</span>`:''}<span class="basis">Dasar: ${esc(x.b)}</span></li>`;
 
 function renderRes(keep){

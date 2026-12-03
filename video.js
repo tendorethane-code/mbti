@@ -166,6 +166,7 @@
   // (HP lambat hanya butuh waktu lebih lama, gambarnya tidak patah). Musik dicampur di luar waktu nyata (OfflineAudioContext), lalu AAC (atau Opus).
   let muxP = null;
   const loadMuxer = () => muxP || (muxP = window.Mp4Muxer ? Promise.resolve(true) : new Promise(res => { const s = document.createElement('script'); s.src = 'vendor/mp4-muxer.js?v=5.2.2'; s.onload = () => res(!!window.Mp4Muxer); s.onerror = () => { muxP = null; res(false); }; document.head.appendChild(s); }));
+  const L = (o, m) => { if (o.log) o.log.push(m); };
   const wcBasic = () => typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined';
   async function pickVideo() {
     for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42e028', 'avc1.42003e']) { const c = {codec, width: OW, height: OH, bitrate: VBR, framerate: FPS, avc: {format: 'avc'}};
@@ -186,12 +187,13 @@
   }
   async function encodeWC(canvas, S, o) {
     if (!wcBasic() || !(await loadMuxer())) return null;
-    const vc = await pickVideo(); if (!vc) return null;
+    const vc = await pickVideo(); if (!vc) { L(o, 'WebCodecs: H.264 1080x1920 tidak didukung'); return null; }
     const wantAudio = !!(o.sound && o.mus && o.mus.src);
     const [ac, mixed] = wantAudio ? await Promise.all([pickAudio(), mixOffline(o.mus)]) : [null, null];
-    if (wantAudio && (!ac || !mixed)) return null; // tanpa encoder audio: pakai perekaman biasa supaya musiknya tetap ada
+    if (wantAudio && (!ac || !mixed)) { L(o, 'WebCodecs: ' + (!ac ? 'encoder audio tidak ada' : 'musik gagal dimuat')); return null; } // tanpa encoder audio: pakai perekaman biasa supaya musiknya tetap ada
     // Instagram paling aman dengan AAC: kalau di sini hanya ada Opus tapi perekaman biasa bisa AAC, pakai perekaman biasa.
-    if (wantAudio && ac.mux === 'opus' && /mp4a/.test(pickMime()) && HTMLCanvasElement.prototype.captureStream) return null;
+    if (wantAudio && ac.mux === 'opus' && /mp4a/.test(pickMime()) && HTMLCanvasElement.prototype.captureStream) { L(o, 'WebCodecs hanya Opus, pakai rekaman AAC'); return null; }
+    L(o, `WebCodecs ${vc.codec}${mixed ? ' + ' + ac.c.codec : ''}`);
     const M = window.Mp4Muxer, muxer = new M.Muxer({target: new M.ArrayBufferTarget(), video: {codec: 'avc', width: OW, height: OH, frameRate: FPS},
       audio: mixed ? {codec: ac.mux, numberOfChannels: 2, sampleRate: 48000} : undefined, fastStart: 'in-memory', firstTimestampBehavior: 'offset'});
     let err = null;
@@ -223,7 +225,7 @@
     return ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,opus', 'video/mp4;codecs=avc1,opus', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) || ''; };
   const supported = () => wcBasic() || !!(pickMime() && HTMLCanvasElement.prototype.captureStream);
   async function recordMR(canvas, S, o) {
-    const mime = pickMime(); if (!mime || !canvas.captureStream) throw new Error('unsupported');
+    const mime = pickMime(); if (!mime || !canvas.captureStream) throw new Error('perekaman tidak didukung'); L(o, 'rekam ' + mime);
     canvas.width = OW; canvas.height = OH; const x = canvas.getContext('2d'); x.setTransform(SC, 0, 0, SC, 0, 0);
     const ac = o.ac; let buf = null;
     if (ac && o.sound && o.mus && o.mus.src) { const ab = await fetchAB(o.mus.src); if (ab) try { buf = await decode(ac, ab); } catch (e) { buf = null; } }
@@ -251,7 +253,7 @@
     const S = await prepare(o);
     if (document.fonts && document.fonts.load) { try { await Promise.race([Promise.all([document.fonts.load(F(800, 30)), document.fonts.load(F(700, 20))]), new Promise(r => setTimeout(r, 2500))]); } catch (e) {} }
     let f = null;
-    if (!o.forceMR) { try { f = await encodeWC(canvas, S, o); } catch (e) { f = null; } }
+    if (!o.forceMR) { try { f = await encodeWC(canvas, S, o); } catch (e) { f = null; L(o, 'WebCodecs gagal: ' + ((e && (e.name || '') + ' ' + (e.message || '')) || e)); } }
     if (o.signal && o.signal.stop) return null;
     return f || recordMR(canvas, S, o);
   }

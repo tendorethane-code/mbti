@@ -130,7 +130,7 @@ try {
   check('pilihan tema ada di atas, "Gelap" aktif', await ev(`document.querySelector('.topbar [data-theme-set="dark"]').getAttribute('aria-pressed')==='true'&&document.querySelector('.topbar').getBoundingClientRect().top<60`));
   check('HP: telur bayangan tampil di atas daftar modul', await ev("document.getElementById('nestHome').getBoundingClientRect().top<document.getElementById('mods').getBoundingClientRect().top"));
   check('HP: telur bayangan kelihatan di layar pertama', await ev("document.getElementById('nestHome').getBoundingClientRect().top<innerHeight*0.75"));
-  check('telur beranda: 16 siluet (bukan karakter berwarna), 4 family di legenda, 32 mata hidup', await ev("document.querySelectorAll('#nestHome .ns-ch').length===16&&new Set([...document.querySelectorAll('#nestHome .ns-ch')].map(c=>c.className.match(/f-(\\w\\w)/)[1])).size===4&&!document.querySelector('#nestHome .ns-ch.lit')&&!document.querySelector('#nestHome svg.chr')&&document.querySelectorAll('#nestHome .ns-ir:not(.ns-gw)').length===32&&document.querySelectorAll('#famKey span').length===4"));
+  check('telur beranda: 16 siluet (bukan karakter berwarna), 4 family di legenda, 32 mata hidup', await ev("document.querySelectorAll('#nestHome .ns-ch').length===16&&new Set([...document.querySelectorAll('#nestHome .ns-ch')].map(c=>c.className.match(/f-(\\w\\w)/)[1])).size===4&&!document.querySelector('#nestHome .ns-ch.lit')&&!document.querySelector('#nestHome svg.chr')&&document.querySelectorAll('#nestHome .ns-e').length===32&&document.querySelectorAll('#famKey span').length===4"));
   // Diketuk makin marah (tingkat 1..3), lalu tenang lagi; warnanya tidak pernah terbuka.
   await ev("(()=>{const n=document.querySelector('#nestHome .nest');for(let i=0;i<3;i++)n.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:100,clientY:300}))})()");
   const mad = await ev("document.querySelector('#nestHome .nest').classList.contains('m3')&&/Tak tersentuh/.test(document.getElementById('nestCap').textContent)&&!document.querySelector('#nestHome .ns-ch.lit')");
@@ -255,6 +255,10 @@ try {
   const skipped = skipOk && await waitFor("!document.getElementById('ungOk').hidden&&document.getElementById('ungSkip').hidden&&[...document.querySelectorAll('#ungSt .u-ch')].map(e=>e.textContent).join('')==='INFP'&&!document.querySelector('#ungSt .u-tile')", 1000);
   const vidBtn = skipped && await ev("!document.getElementById('ungVid').hidden&&/video/.test(document.getElementById('ungVid').textContent)");
   check('momen terungkap: di akhir ada tombol simpan jadi video', vidBtn);
+  // Dialog video yang dibuka dari layar momen terungkap harus benar-benar terlihat (dulu ikut disembunyikan oleh layar terungkap).
+  if (vidBtn) { await ev("document.getElementById('ungVid').click()"); await sleep(300); }
+  check('video dari momen terungkap: dialognya terlihat di atas layar terungkap', vidBtn && await ev("(()=>{const b=document.getElementById('vidBox');return !b.hidden&&getComputedStyle(b).visibility==='visible'&&getComputedStyle(document.getElementById('vidCv')).visibility==='visible'})()"));
+  await ev("document.getElementById('vidX').click()"); await sleep(100);
   await cmd('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Escape', code: 'Escape'});
   check('diagnostik suara tidak tampil di luar mode developer', await ev("document.getElementById('ungDiag').hidden"));
   check('hasil: putar ulang menetas (menunggu diketuk)', replayWait && await waitFor("document.getElementById('ungkap').hidden&&!!document.querySelector('#res .hchar.m .hatch.open .hc svg.chr')", 3000));
