@@ -15,7 +15,14 @@
 - **Bagikan kartu ke Story**: kartu PNG bisa langsung dibagikan lewat menu bagikan HP (muncul hanya kalau browser mendukung berbagi file). Kalau browser menolak karena ketukan sudah kedaluwarsa, tombol meminta ketuk sekali lagi.
 - Batasan web: tidak bisa membuka editor Story Instagram langsung; jalurnya menu bagikan HP. Belum diuji di iPhone/Android asli (server: Chromium, hasil MP4 H.264 + Opus; Chrome/Safari asli biasanya memakai AAC).
 
-### Mata telur ringan, tampilan sama (dari angka HP pemilik)
+### Ketukan telur: kode diperbaiki, mata kanvas (putaran ketiga, dari angka HP pemilik)
+- Uji kedua di HP pemilik: mata HTML + gambar cahaya SVG lebih berat (diam 4, diketuk 13 patah, terlama 647 ms) daripada mata SVG lama (0 / 12) dan tanpa mata (0 / 4). Gagal, dibatalkan.
+- Simulasi di server dicocokkan dengan HP pemilik: layar 360 px dengan kepadatan **3x** (sebelumnya diukur di 1x, itu sebabnya menyesatkan), CPU 8x lebih lambat. Urutan hasilnya sama dengan HP (mata HTML > mata SVG > tanpa mata), jadi dipakai untuk menyaring percobaan sebelum dikirim.
+- **Biang yang ditemukan lewat jejak frame**: kode ketukan membaca posisi 16 bayangan satu per satu diselingi perubahan gaya (layout thrashing: browser menghitung ulang gaya/tata letak berkali-kali per ketukan), 171–197 ms di simulasi. Kini posisi dihitung dari letak tetap tiap bayangan + satu kali baca ukuran telur: 5–11 ms. Juga: variabel CSS keadaan marah (`--ld`, `--lr`, `--ns-eye`) dulu dipasang di elemen telur sehingga setiap ketukan menghitung ulang gaya seluruh isi telur; kini hanya untuk mata SVG. Tampilan tidak berubah sama sekali.
+- **Mata kanvas** (bawaan): satu kanvas kecil per bayangan untuk sepasang matanya, digambar ulang hanya ±0,25 detik setelah keadaan berubah dengan gerak kelopak dan warna yang sama dengan mata SVG lama (kelopak turun dengan pantulan, cubic-bezier .3,1.4,.5,1); cahaya dari gambar yang diburamkan sekali per keadaan. Dibandingkan berdampingan dengan mata SVG lama di empat keadaan: sama. Percobaan mata 128 lapis PNG (lonjakan 383–617 ms di simulasi) dibuang.
+- Uji kelancaran di `#dev` membandingkan mata kanvas, mata SVG lama (keduanya sudah dengan perbaikan kode), dan tanpa mata. Pilihan akhir menunggu angka HP pemilik.
+
+### (Gagal di HP) Mata telur ringan, tampilan sama
 - Uji kelancaran di HP pemilik (Android 10, 8 inti, layar 360 px x3): saat diam semua varian 0 frame patah; saat diketuk 3x: sekarang 14, **tanpa mata 4**, tanpa gerak 15, tanpa bingkai bulat 15, siluet bitmap 15. Jadi biang patahnya mata: 16 SVG dengan filter blur yang dihitung ulang tiap frame selama kelopak dan warnanya bertransisi (layar 3x = 9x piksel).
 - Mata kini: inti dan kelopak = elemen HTML kecil tanpa filter (kelopak tetap bergeser halus, warna tetap berganti halus), cahaya = gambar yang diburamkan sekali per keadaan (tenang, menyipit, jingga, merah; kiri/kanan) dan hanya dipudarkan bergantian. Dibandingkan berdampingan dengan mata lama di keempat keadaan: tampak sama.
 - Uji kelancaran di `#dev` kini membandingkan: mata baru, mata lama (SVG blur), tanpa mata. Menunggu angka dari HP pemilik sebelum dianggap selesai.
