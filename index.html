@@ -378,11 +378,13 @@ body.noscroll{overflow:hidden}
 .sheet-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}.sheet-h h2{margin:0}
 .sheet-x{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--pan);color:var(--ink);font-size:26px;line-height:1;cursor:pointer}
 #res .c-share.sheet .ctitle{margin-bottom:0}.c-share.sheet .sh{margin-top:14px}.c-share.sheet .sh-prev{position:static}
-.dock{position:fixed;left:50%;bottom:max(3vh,14px);z-index:20;display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;border:1px solid var(--line);background:var(--bg);background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.28);transform:translateX(-50%);transition:transform .25s ease,opacity .25s}
-.dock.dock-off,body.sc-down .dock{transform:translate(-50%,170%);opacity:0;pointer-events:none}
+.dock{position:fixed;left:50%;bottom:calc(max(2.4vh,16px) + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:4px;padding:7px;border-radius:999px;border:1px solid var(--line);background:var(--bg);background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.28);transform:translateX(-50%);transition:transform .25s ease,opacity .25s}
+/* Dok selalu tampil setelah tombol Bagikan di atas lewat (dulu hanya saat menggulir ke atas; di iPad susah dimunculkan). */
+.dock.dock-off{transform:translate(-50%,170%);opacity:0;pointer-events:none}
+@media screen{#res{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}}
 .dk{width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}.dk:hover{background:var(--pan)}
 .dk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.dock .fab{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px 8px 14px;border:0;border-radius:999px;background:linear-gradient(100deg,var(--fam,var(--ind)),var(--fam2,var(--acc)));color:var(--bg);font:inherit;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 0 0 0 rgba(255,255,255,.0)}
+.dock .fab{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-left:4px;padding:8px 20px 8px 16px;border:0;border-radius:999px;background:linear-gradient(100deg,var(--fam,var(--ind)),var(--fam2,var(--acc)));color:var(--bg);font:inherit;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 0 0 0 rgba(255,255,255,.0)}
 :root:not([data-theme=dark]) .dock .fab{color:#fff}
 .dock .fab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .topbar{transition:transform .25s ease}.topbar.tb-hide{transform:translateY(-110%)}
@@ -767,7 +769,15 @@ let viewKind='';
 const V=()=>view||S;
 
 $('totalQ').textContent=TOTAL;
-const show=id=>{if(id!=='res')closeSheets();document.body.classList.remove('ung-tap');['home','quiz','done','res'].forEach(x=>$(x).hidden=x!==id);$('viewBar').hidden=!(view&&id==='res');window.scrollTo(0,0)};
+// Tombol/gesture Kembali (geser dari tepi kiri di iPad/iPhone, tombol back Android) membawa ke beranda, bukan keluar dari situs:
+// saat pindah dari beranda ke layar lain dibuat satu entri riwayat; antarlayar (soal → selesai → hasil) entrinya diganti, bukan ditambah.
+// Link hasil yang dibuka langsung tidak diberi entri, jadi Kembali tetap kembali ke aplikasi asal link (mis. chat).
+let navCur=null,navPushed=false;
+const navMark=id=>{const prev=navCur;navCur=id;if(prev===id)return;try{const st=history.state&&history.state.pg;
+  if(id==='home'){if(st)history.replaceState(null,'',location.href);navPushed=false}
+  else if(st)history.replaceState({pg:id},'',location.href);
+  else if(prev==='home'){history.pushState({pg:id},'',location.href);navPushed=true}}catch(e){}};
+const show=id=>{navMark(id);if(id!=='res')closeSheets();document.body.classList.remove('ung-tap');['home','quiz','done','res'].forEach(x=>$(x).hidden=x!==id);$('viewBar').hidden=!(view&&id==='res');window.scrollTo(0,0)};
 const cssVar=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const rgb=h=>{h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return [n>>16&255,n>>8&255,n&255]};
 const mix=(a,p)=>{const A=rgb(cssVar(a)),B=rgb(cssVar('--bg'));return `rgb(${A.map((v,i)=>Math.round(v*p/100+B[i]*(1-p/100))).join(',')})`};
@@ -788,7 +798,10 @@ const closeSheets=()=>{const was=document.querySelector('.sheet.open');document.
   if(was&&lastFocus&&lastFocus.isConnected)lastFocus.focus({preventScroll:true})};
 document.addEventListener('click',e=>{const o=e.target.closest('[data-sheet]');if(o){openSheet(o.dataset.sheet);return}if(e.target.closest('[data-close]')||e.target.id==='sheetBd')closeSheets()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.sheet.open'))closeSheets()});
-const goHome=()=>{closeSheets();if(view)clearHash();renderHome()};
+const goHomeNow=()=>{closeSheets();if(view)clearHash();renderHome()};
+// Kalau layar ini punya entri riwayat sendiri, pakai history.back() supaya riwayat browser tetap rapi (cadangan kalau popstate tidak datang).
+const goHome=()=>{if(navPushed&&history.state&&history.state.pg){history.back();setTimeout(()=>{if($('home').hidden)goHomeNow()},450);return}goHomeNow()};
+addEventListener('popstate',e=>{if(!(e.state&&e.state.pg)&&$('home').hidden)goHomeNow()});
 document.addEventListener('click',e=>{if(e.target.closest('[data-home]')||e.target.closest('#brandHome'))goHome();else if(e.target.closest('[data-top]'))window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 // Bilah atas: sembunyi saat menggulir ke bawah, muncul lagi saat menggulir ke atas.
 // Tombol Bagikan yang mengambang ikut aturan yang sama, supaya tidak menutupi teks saat membaca.

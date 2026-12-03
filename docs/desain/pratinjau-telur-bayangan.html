@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Telur Bayangan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Draf B2 "Mata di Kegelapan" (lanjutan varian B di pratinjau-telur-beranda.html).
+   Permintaan pemilik: tetap siluet, tidak pernah terungkap saat diketuk, tapi dibuat lebih keren.
+   Isi: siluet berpinggiran warna family, mata menyala yang berkedip dan mengikuti jari/kursor, satu siluet sesekali
+   mendekat ke kaca lalu kembali, ketukan = gelombang cahaya + semua kaget dan menyebar. Satu telur untuk semua keadaan
+   (belum mulai, sedang mengisi, siap menetas), jadi beranda tidak punya dua telur. Netral: sama untuk semua orang. */
+:root{--bg:#121019;--ink:#ecebf3;--mute:#a9a6ba;--pan:#1c1928;--line:#2e2a3c;--acc:#b7a1e0;--glass:rgba(190,175,255,.10);--rim:rgba(220,210,255,.5);--sil:#07060d}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#ffffff;--ink:#15151a;--mute:#5d5b6b;--pan:#f4f2fb;--line:#e2dfeb;--glass:rgba(90,70,190,.07);--rim:rgba(90,70,190,.42)}}
+:root[data-theme="light"]{--bg:#ffffff;--ink:#15151a;--mute:#5d5b6b;--pan:#f4f2fb;--line:#e2dfeb;--glass:rgba(90,70,190,.07);--rim:rgba(90,70,190,.42)}
+*{box-sizing:border-box}
+body{margin:0 auto;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;padding:24px 16px 60px;max-width:1000px}
+h1{margin:0 0 6px;font-size:26px}p{color:var(--mute);margin:0 0 14px;max-width:72ch;line-height:1.5}
+.bar{display:flex;gap:6px;margin:10px 0 0;flex-wrap:wrap}.bar button{font:inherit;font-weight:700;border-radius:999px;border:1px solid var(--line);background:var(--pan);color:var(--ink);padding:8px 14px;cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--acc);color:#1b1526;border-color:transparent}
+.wrapx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;margin-top:22px}
+@media(max-width:760px){.wrapx{grid-template-columns:minmax(0,1fr)}}
+.copy h2{font-size:clamp(28px,5vw,44px);line-height:1.08;margin:0 0 10px}.copy .grad{background:linear-gradient(90deg,#9d8bff,#e48a73);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ---------- Telur ---------- */
+.stage{position:relative;width:min(100%,400px);margin:0 auto;aspect-ratio:200/236;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+.egg{position:absolute;inset:4% 3% 6%;border-radius:50% 50% 50% 50%/62% 62% 40% 40%;overflow:hidden;isolation:isolate;
+  background:radial-gradient(120% 90% at 50% 35%,var(--glass),transparent 70%);
+  box-shadow:inset 0 0 0 2px var(--rim),inset 0 -18px 40px rgba(120,100,230,.18),0 20px 50px rgba(80,60,180,.22);transition:box-shadow .6s}
+.egg>*{position:absolute}
+.core{inset:0;background:radial-gradient(45% 38% at 50% 58%,rgba(255,236,180,var(--glow,0)),transparent 70%);transition:background .6s;pointer-events:none;z-index:2}
+.neb{inset:-20%;background:radial-gradient(30% 26% at 30% 30%,rgba(185,166,255,.30),transparent 70%),radial-gradient(28% 24% at 72% 62%,rgba(127,214,198,.20),transparent 70%),radial-gradient(30% 24% at 40% 85%,rgba(255,184,160,.22),transparent 70%);animation:spin 40s linear infinite}
+.flow{left:0;right:0;top:0;height:200%;background-image:radial-gradient(1.4px 1.4px at 12% 8%,#fff,transparent),radial-gradient(1px 1px at 33% 21%,#fff,transparent),radial-gradient(1.6px 1.6px at 58% 13%,#fff,transparent),radial-gradient(1px 1px at 81% 30%,#fff,transparent),radial-gradient(1.2px 1.2px at 22% 41%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 46%,#fff,transparent),radial-gradient(1px 1px at 45% 36%,#fff,transparent),radial-gradient(1.3px 1.3px at 90% 9%,#fff,transparent);background-size:100% 50%;opacity:var(--stars,.55);animation:rise 14s linear infinite;transition:opacity .6s}
+.flow.f2{animation-duration:22s;transform:scale(1.4);opacity:calc(var(--stars,.55) * .55)}
+:root[data-theme="light"] .flow{filter:invert(.6)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .flow{filter:invert(.6)}}
+@keyframes rise{to{transform:translateY(-50%)}}@keyframes spin{to{transform:rotate(360deg)}}
+.shine{left:16%;top:9%;width:16%;height:30%;border-radius:50%;background:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,0));transform:rotate(-24deg);z-index:30;pointer-events:none}
+.shade{position:absolute;left:24%;right:24%;bottom:1%;height:5%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.35),transparent)}
+.cracks{inset:0;width:100%;height:100%;z-index:25;pointer-events:none}
+.cracks path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ripple{width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid rgba(255,240,200,.9);box-shadow:0 0 24px rgba(255,230,170,.7),inset 0 0 18px rgba(255,230,170,.5);z-index:26;pointer-events:none}
+.stage.ready .egg{animation:shake 2.4s ease-in-out infinite}
+@keyframes shake{0%,70%,100%{transform:rotate(0)}74%{transform:rotate(-3deg)}78%{transform:rotate(3deg)}82%{transform:rotate(-2deg)}86%{transform:rotate(1deg)}}
+
+/* ---------- Siluet ---------- */
+.ch{width:var(--s,20%);margin-left:calc(var(--s,20%) / -2);margin-top:calc(var(--s,20%) * -.55);left:var(--x);top:var(--y);z-index:var(--z,10)}
+.ch.back{--s:15%;opacity:.8}
+.drift{animation:drift var(--d,7s) ease-in-out var(--dl,0s) infinite alternate}
+@keyframes drift{0%{transform:translate(0,0) rotate(-5deg)}33%{transform:translate(9%,-12%) rotate(4deg)}66%{transform:translate(-7%,-4%) rotate(-2deg)}100%{transform:translate(4%,10%) rotate(6deg)}}
+.bod{position:relative;transform-origin:50% 93%}
+.f-NF .bod{animation:nf 3.6s ease-in-out infinite}@keyframes nf{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9%) rotate(2deg)}}
+.f-NT .bod{animation:nt 3.2s ease-in-out infinite}@keyframes nt{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}60%{transform:rotate(5deg)}}
+.f-SJ .bod{animation:sj 3.4s ease-in-out infinite}@keyframes sj{0%,100%{transform:scale(1,1)}50%{transform:scale(1.05,.96)}}
+.f-SP .bod{animation:sp 1.3s cubic-bezier(.3,0,.4,1) infinite}@keyframes sp{0%,100%{transform:translateY(0) scale(1.05,.95)}50%{transform:translateY(-14%) scale(.97,1.03)}}
+.sil{display:block;width:100%;height:auto;overflow:visible;filter:brightness(0) drop-shadow(0 0 1.5px var(--c)) drop-shadow(0 0 6px var(--c))}
+.sil .shadow{display:none}
+.eyes{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.eyes g{transform:translate(var(--ex,0px),var(--ey,0px));transition:transform .25s ease-out}
+.eyes ellipse{fill:#fff4cf;filter:drop-shadow(0 0 3px #ffe7a0)}
+.eyes .lid{transform-box:fill-box;transform-origin:center}
+.qm{position:absolute;left:50%;top:-18%;transform:translateX(-50%);font-weight:800;font-size:clamp(14px,4vw,22px);color:#ffe7a0;text-shadow:0 0 10px rgba(255,220,150,.9);opacity:0;pointer-events:none}
+
+.cap{text-align:center;margin-top:12px;font-weight:700}.cap small{display:block;color:var(--mute);font-weight:600;font-size:13px;margin-top:4px}
+.legend{display:flex;justify-content:center;gap:6px 14px;flex-wrap:wrap;font-size:12.5px;margin-top:8px;color:var(--mute)}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;background:var(--c);box-shadow:0 0 6px var(--c)}
+@media(prefers-reduced-motion:reduce){.stage *,.stage{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<h1>Telur Bayangan, B2 "Mata di Kegelapan" (draf)</h1>
+<p>Tetap siluet, tidak pernah terungkap saat diketuk. Gerakkan kursor atau jari di atas telur: semua mata ikut melirik. Ketuk: gelombang cahaya, semuanya kaget dan menyebar, lalu kembali. Sesekali satu siluet mendekat ke kaca untuk mengintip. Pilih keadaan di bawah untuk melihat telur yang sama sebagai progres (jadi beranda cukup satu telur).</p>
+<div class="bar" id="st"><button type="button" data-s="0" aria-pressed="true">Belum mulai</button><button type="button" data-s="1">Sedang mengisi (2 dari 4 modul)</button><button type="button" data-s="2">Siap menetas</button></div>
+<div class="bar"><button type="button" data-t="dark">Gelap</button><button type="button" data-t="light">Terang</button><button type="button" data-t="">Ikuti sistem</button></div>
+<div class="wrapx">
+  <div class="copy"><h2>Kenali cara kamu <span class="grad">berpikir, merasa, dan memilih.</span></h2><p>(Contoh posisi di beranda: teks di kiri, telur di kanan; di HP telur di bawah judul.)</p></div>
+  <div><div class="stage" id="egg" role="img" aria-label="Telur kaca berisi 16 bayangan tipe kepribadian"></div><div class="cap" id="cap"></div><div class="legend" id="leg"></div></div>
+</div>
+<script src="../../data.js"></script><script src="../../legacy.js"></script><script src="../../core.js"></script><script src="../../karakter.js"></script>
+<script>
+const $=id=>document.getElementById(id),RM=matchMedia('(prefers-reduced-motion: reduce)');
+const FAMC={NT:'#8f7bff',NF:'#e0785f',SJ:'#6fb6ff',SP:'#f4c35a'},FAMN={NT:'Analyst',NF:'Diplomat',SJ:'Sentinel',SP:'Explorer'};
+const ORDER=['INFP','ESTJ','ENTP','ISFP','INTJ','ESFJ','ENFP','ISTP','ISTJ','ENFJ','ESTP','INTP','ISFJ','ESFP','INFJ','ENTJ'];
+const SPOT=[[40,19,1],[61,21,1],[27,35,0],[50,33,1],[72,36,0],[19,52,1],[40,50,0],[61,52,1],[81,51,0],[22,68,0],[42,67,1],[62,69,0],[80,67,1],[33,83,1],[52,84,0],[69,82,1]];
+// Posisi mata diambil dari SVG karakter (g.eye); karakter bermata "senang" (garis) memakai posisi dari pipinya.
+function eyesOf(svg){const d=new DOMParser().parseFromString(svg,'image/svg+xml'),E=[...d.querySelectorAll('.eye ellipse')].map(e=>[+e.getAttribute('cx'),+e.getAttribute('cy'),+e.getAttribute('rx'),+e.getAttribute('ry')]);
+  if(E.length>=2)return E.slice(0,2);
+  const B=[...d.querySelectorAll('ellipse[fill="#ff7f9a"]')].map(e=>[+e.getAttribute('cx'),+e.getAttribute('cy')]).sort((a,b)=>a[0]-b[0]);
+  if(B.length>=2)return [[B[0][0]+9,B[0][1]-15,7,8.5],[B[1][0]-9,B[1][1]-15,7,8.5]];
+  return [[88,120,7,8.5],[112,120,7,8.5]]}
+const ch=ORDER.map((t,i)=>{const [x,y,front]=SPOT[i],f=KARAKTER.fam(t),svg=KARAKTER.svg(t).replace('<svg ','<svg class="sil" ').replace(/class="chr /,'data-x="'),E=eyesOf(svg);
+  return {t,f,html:`<div class="ch f-${f}${front?'':' back'}" style="--x:${x}%;--y:${y}%;--z:${front?20:10};--c:${FAMC[f]}"><div class="drift" style="--d:${6+(i*7)%5}s;--dl:-${(i*1.7)%7}s"><div class="pk"><div class="bod">${svg}<svg class="eyes" viewBox="0 0 200 220"><g>${E.map(([cx,cy,rx,ry])=>`<ellipse class="lid" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>`).join('')}</g></svg><span class="qm">!</span></div></div></div></div>`}});
+// Retakan: dua per modul selesai, dari pinggir ke dalam (koordinat dalam persen telur)
+const CR=['M27 12L32 19L28 24L33 29','M76 15L71 22L75 27L70 33','M4 50L12 53L9 59L15 63','M96 54L89 58L92 64L86 68'];
+const el=$('egg');
+el.innerHTML=`<div class="shade"></div><div class="egg"><div class="neb"></div><div class="flow"></div><div class="flow f2"></div><div class="core"></div>${ch.map(c=>c.html).join('')}<svg class="cracks" viewBox="0 0 100 100" preserveAspectRatio="none"></svg><div class="shine"></div></div>`;
+$('leg').innerHTML=Object.keys(FAMN).map(k=>`<span style="--c:${FAMC[k]}">${FAMN[k]}</span>`).join('');
+const nodes=[...el.querySelectorAll('.ch')],pks=nodes.map(n=>n.querySelector('.pk')),eyeG=nodes.map(n=>n.querySelector('.eyes g')),lids=nodes.map(n=>[...n.querySelectorAll('.lid')]);
+
+// Keadaan: 0 belum mulai, 1 sedang mengisi, 2 siap menetas. Telurnya sama, hanya cahaya, bintang, dan retakan yang bertambah.
+let state=0,taps=0;
+function setState(s){state=s;taps=0;const k=[0,2,4][s];el.classList.toggle('ready',s===2);
+  const egg=el.querySelector('.egg');egg.style.setProperty('--glow',[0,.18,.42][s]);egg.style.setProperty('--stars',[.45,.7,.95][s]);
+  el.querySelector('.cracks').innerHTML=CR.slice(0,k).map(d=>`<path d="${d}" stroke="#ffe9a8" stroke-width="5" opacity=".35" vector-effect="non-scaling-stroke"/><path d="${d}" stroke="#fff6d6" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join('');
+  $('cap').innerHTML=[`16 kemungkinan. Salah satunya kamu.<small>Kerjakan tesnya untuk tahu yang mana.</small>`,`Modul 2 dari 4 selesai<small>Telurnya makin terang setiap kamu menjawab.</small>`,`Siap menetas!<small>Ketuk telurnya 5 kali.</small>`][s];
+  document.querySelectorAll('#st button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===s)))}
+setState(0);
+
+// Mata mengikuti jari/kursor
+let raf=0,pt=null;
+const look=()=>{raf=0;const r=el.getBoundingClientRect();nodes.forEach((n,i)=>{let ex=0,ey=0;if(pt){const b=n.getBoundingClientRect(),dx=pt[0]-(b.left+b.width/2),dy=pt[1]-(b.top+b.height*.45),L=Math.hypot(dx,dy)||1;ex=dx/L*4.5;ey=dy/L*3}
+  eyeG[i].style.setProperty('--ex',ex.toFixed(2)+'px');eyeG[i].style.setProperty('--ey',ey.toFixed(2)+'px')})};
+const aim=(x,y)=>{pt=x==null?null:[x,y];if(!raf)raf=requestAnimationFrame(look)};
+el.addEventListener('pointermove',e=>aim(e.clientX,e.clientY));el.addEventListener('pointerleave',()=>setTimeout(()=>aim(null),600));
+
+// Kedip acak, per siluet
+function blink(i){if(!RM.matches)lids[i].forEach(l=>l.animate([{transform:'scaleY(1)'},{transform:'scaleY(.1)'},{transform:'scaleY(1)'}],{duration:180,easing:'ease-in-out'}));setTimeout(()=>blink(i),1800+Math.random()*5200)}
+nodes.forEach((_,i)=>setTimeout(()=>blink(i),Math.random()*4000));
+
+// Sesekali satu siluet mendekat ke kaca, mengintip, lalu kembali
+let busy=false;
+function peek(){if(!RM.matches&&!busy&&!document.hidden){const i=Math.floor(Math.random()*nodes.length),n=nodes[i],r=el.querySelector('.egg').getBoundingClientRect(),b=n.getBoundingClientRect();
+  const tx=(r.left+r.width*.5-(b.left+b.width/2)),ty=(r.top+r.height*.5-(b.top+b.height/2));n.style.zIndex=40;
+  const a=pks[i].animate([{transform:'none'},{transform:`translate(${tx*.6}px,${ty*.6}px) scale(1.9)`,offset:.3},{transform:`translate(${tx*.6}px,${ty*.6}px) scale(1.95)`,offset:.75},{transform:'none'}],{duration:3600,easing:'cubic-bezier(.4,0,.3,1)'});
+  setTimeout(()=>blink(i),1300);a.onfinish=()=>{n.style.zIndex=''}}
+  setTimeout(peek,5000+Math.random()*4000)}
+setTimeout(peek,2500);
+
+// Ketukan: gelombang cahaya dari titik ketuk, semua kaget (mata membesar) dan menyebar menjauh, lalu kembali. Tidak pernah membuka warna.
+el.addEventListener('click',e=>{const r=el.querySelector('.egg').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;aim(e.clientX,e.clientY);
+  if(RM.matches)return;
+  const rp=document.createElement('div');rp.className='ripple';rp.style.left=x+'px';rp.style.top=y+'px';el.querySelector('.egg').appendChild(rp);
+  rp.animate([{transform:'scale(.2)',opacity:1},{transform:`scale(${r.width/12})`,opacity:0}],{duration:900,easing:'cubic-bezier(.2,.6,.3,1)'}).onfinish=()=>rp.remove();
+  el.querySelector('.egg').animate([{transform:'rotate(0)'},{transform:'rotate(-4deg) scale(1.02)'},{transform:'rotate(3deg)'},{transform:'rotate(-1.5deg)'},{transform:'rotate(0)'}],{duration:620,easing:'ease-out'});
+  const near=[];nodes.forEach((n,i)=>{const b=n.getBoundingClientRect(),dx=b.left+b.width/2-e.clientX,dy=b.top+b.height/2-e.clientY,L=Math.hypot(dx,dy)||1,f=Math.max(.25,1-L/r.width)*r.width*.12;
+    near.push([L,i]);
+    pks[i].animate([{transform:'none'},{transform:`translate(${dx/L*f}px,${dy/L*f-8}px) scale(1.06)`,offset:.25},{transform:'none'}],{duration:900+Math.random()*300,delay:L*.6,easing:'cubic-bezier(.3,1.4,.5,1)'});
+    lids[i].forEach(l=>l.animate([{transform:'scale(1)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:700,delay:L*.6}))});
+  near.sort((a,b)=>a[0]-b[0]).slice(0,3).forEach(([L,i])=>nodes[i].querySelector('.qm').animate([{opacity:0,transform:'translate(-50%,6px)'},{opacity:1,transform:'translate(-50%,-4px)',offset:.3},{opacity:1,offset:.7},{opacity:0,transform:'translate(-50%,-10px)'}],{duration:1000,delay:L*.6+60}));
+  if(state===2){taps++;$('cap').innerHTML=taps<5?`Retak… ${5-taps} lagi<small>Di web asli: tiap ketukan menambah retakan.</small>`:`Menetas!<small>Di web asli lanjut ke momen terungkap: 16 bayangan ini disaring sampai tinggal satu, kamu.</small>`;if(taps>=5)setTimeout(()=>setState(2),3200)}});
+
+document.querySelectorAll('#st button').forEach(b=>b.addEventListener('click',()=>setState(+b.dataset.s)));
+document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{b.dataset.t?document.documentElement.dataset.theme=b.dataset.t:delete document.documentElement.dataset.theme}));
+</script>
+</body>
+</html>

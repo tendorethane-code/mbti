@@ -116,6 +116,9 @@ Masukan ke pemilik: peta 16 tipe di beranda kurang menarik; usul diganti telur t
 - C. Arus Bintang: dua pusaran (cincin 3D) berputar berlawanan arah, karakter terbawa arus lewat depan dan belakang.
 Belum dipasang; menunggu pilihan pemilik. Catatan untuk pemasangan: beranda sudah punya telur progres (`eggBox`) untuk yang sedang mengisi, jadi jangan sampai ada dua telur sekaligus; ukur performa di HP pemilik (16 SVG beranimasi).
 
+### B2 "Mata di Kegelapan" (`pratinjau-telur-bayangan.html`)
+Pemilik memilih B, tapi tidak mau siluetnya terungkap saat diketuk. B2 (gambar `gambar/telur-bayangan-b2.jpg`, `gambar/telur-bayangan-b2-siap.jpg`): siluet berpinggiran warna family dengan mata menyala (posisi mata diambil dari SVG karakter), berkedip acak, melirik mengikuti kursor/jari; ketuk = gelombang cahaya dari titik ketuk, telur bergoyang, semua kaget (mata membesar), menyebar menjauh lalu kembali, tiga terdekat memunculkan "!"; sesekali satu siluet mendekat ke kaca mengintip lalu kembali. Warna tidak pernah terbuka. Satu telur untuk tiga keadaan (belum mulai / sedang mengisi: cahaya, bintang, dan retakan bertambah / siap menetas: bergetar, ketuk 5x), supaya beranda tidak punya dua telur.
+
 ## Arsip (`arsip/`)
 | File | Isi | Asal |
 |---|---|---|

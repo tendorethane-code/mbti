@@ -7,9 +7,13 @@
 - Perbaikan (khusus WebKit saat mencetak, Chrome tidak berubah: tetap 13 halaman untuk ENTP, INFP, ISTJ): isi dibagi jadi blok `.keep` yang tidak terbelah (judul + tim, tiap fungsi + penjelasannya, tabel urutan, i/e, skor mentah); kolom skor fungsi ditumpuk; kartu Big Five jadi baris yang utuh dan Big Five mulai di halaman baru; "Seberapa bisa dipegang" jadi halaman penuh (tidak putih separuh); jarak tepi 8 mm. Hasil uji WebKit: 15 halaman, tidak ada teks atau kartu yang terbelah (ENTP, INFP, ISTJ).
 - Tetap tidak bisa diubah dari halaman: tepi kertas putih dan baris URL/nomor halaman dari iOS.
 
+### Navigasi di hasil
+- **Tombol/gesture Kembali** (geser dari tepi di iPad/iPhone, tombol back Android) kini membawa ke beranda. Dulu halaman hasil dan soal tidak punya entri riwayat, jadi Kembali keluar dari situs. Antarlayar (soal → selesai → hasil) entrinya diganti, bukan ditambah. Link hasil yang dibuka langsung tidak diberi entri, jadi Kembali tetap ke aplikasi asal link.
+- **Dok bawah (Beranda, Ke atas, Bagikan) selalu tampil** setelah tombol Bagikan di atas terlewat. Dulu hanya muncul saat menggulir ke atas, dan di iPad susah dimunculkan. Jarak dalam dok sama di semua sisi (7 px, tombol Bagikan tidak lagi mepet ke tepi), latar lebih padat supaya teks di belakangnya tidak mengganggu, jarak dari bawah layar memperhitungkan area aman iPhone, dan halaman hasil diberi ruang di bawah supaya isi terakhir tidak tertutup dok.
+
 ### Peta 16 tipe di beranda (iPad/iPhone)
 - Efek hover sel hanya di perangkat yang punya hover. Di iPad, :hover "nyangkut" setelah diketuk, jadi satu sel (di screenshot pemilik: ISFJ) tampak lebih besar dan naik.
-- Draf pengganti peta: telur kaca berisi 16 karakter, `docs/desain/pratinjau-telur-beranda.html` (belum dipasang).
+- Draf pengganti peta: telur kaca berisi 16 karakter, `docs/desain/pratinjau-telur-beranda.html`; pemilik memilih B (siluet), lanjutannya B2 "Mata di Kegelapan" di `docs/desain/pratinjau-telur-bayangan.html` (belum dipasang).
 
 ## 2026-11-28 (rilis keempat): soal diperjelas, PDF rapi di iPad/iPhone, URL kartu
 `?v=2026-11-28-1` untuk semua script (data.js berubah).
