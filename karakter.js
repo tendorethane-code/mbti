@@ -346,5 +346,51 @@
     const spec = K => { const S = base(K); return {...S, arms: 'wave', hold: '', hand: S.arms === 'wave' ? S.hand : '', front: t === 'ISFJ' ? '' : S.front}; };
     return build(t, spec, {base: UNIK[t] && UNIK[t].shape ? UNIK[t] : undefined, famMark: {tex: true, pin: true}});
   };
-  G.KARAKTER = {svg: charSVG, egg: eggSVG, fam};
+  // ---------- Telur Bayangan: 16 siluet tipe di dalam telur kaca (beranda, layar selesai modul, menetas, momen terungkap) ----------
+  // Sama untuk semua orang (tidak bergantung jawaban). Siluet digambar sebagai gambar (data URI SVG) supaya ringan dianimasikan:
+  // hitam pekat, aura warna family di luar, dan cahaya pinggir (rim light) dari kiri atas seperti tokoh yang disinari dari belakang.
+  const NEST_COL = {NT: '#8f7bff', NF: '#ff8a6b', SJ: '#62b8ff', SP: '#ffc94d'};
+  const SIL_INK = '#05040b', VB = '-30 -30 260 280';
+  const eyeCache = {}, silCache = {};
+  // Posisi mata dari SVG karakter (g.eye); karakter bermata "senang" (garis) memakai posisi pipinya (mata = pipi geser 9, naik 15).
+  const eyesOf = t => {
+    if (eyeCache[t]) return eyeCache[t];
+    const s = charSVG(t), E = [], B = [];
+    s.replace(/<g class="eye"><ellipse cx="([\d.]+)" cy="([\d.]+)" rx="([\d.]+)" ry="([\d.]+)"/g, (m, a, b, c, d) => { E.push([+a, +b, +c, +d]); return m; });
+    s.replace(/<ellipse cx="([\d.]+)" cy="([\d.]+)" rx="9" ry="5.5" fill="#ff7f9a"/g, (m, a, b) => { B.push([+a, +b]); return m; });
+    B.sort((a, b) => a[0] - b[0]);
+    const r = E.length >= 2 ? E.slice(0, 2) : B.length >= 2 ? [[B[0][0] + 9, B[0][1] - 15, 7, 8.5], [B[1][0] - 9, B[1][1] - 15, 7, 8.5]] : [[88, 120, 7, 8.5], [112, 120, 7, 8.5]];
+    return (eyeCache[t] = r.sort((a, b) => a[0] - b[0]));
+  };
+  const lighten = (h, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * (1 - k) + 255 * k).toString(16).padStart(2, '0')).join('');
+  // o.eyes: mata menyala ikut digambar (untuk tempat yang diam, mis. kotak momen terungkap). o.lit: karakter berwarna asli (bukan siluet).
+  const silURI = (t, o = {}) => {
+    const key = t + (o.eyes ? 'e' : '') + (o.lit ? 'l' : '');
+    if (silCache[key]) return silCache[key];
+    const c = NEST_COL[fam(t)], inner = charSVG(t).replace(/^<svg[^>]*>/, '<svg x="0" y="0" width="200" height="220" viewBox="0 0 200 220">');
+    const f = o.lit ? '' : `<filter id="s" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">` +
+      `<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 .02 0 0 0 0 .016 0 0 0 0 .045 0 0 0 1 0" result="sil"/>` +
+      `<feGaussianBlur in="SourceAlpha" stdDeviation="7" result="b"/><feFlood flood-color="${c}" flood-opacity=".9"/><feComposite in2="b" operator="in" result="aura"/>` +
+      `<feOffset in="SourceAlpha" dx="3.2" dy="3.2" result="o"/><feComposite in="SourceAlpha" in2="o" operator="out" result="e"/><feGaussianBlur in="e" stdDeviation=".7" result="eb"/>` +
+      `<feFlood flood-color="${lighten(c, .55)}"/><feComposite in2="eb" operator="in" result="rim"/>` +
+      `<feMerge><feMergeNode in="aura"/><feMergeNode in="sil"/><feMergeNode in="rim"/></feMerge></filter>` +
+      `<filter id="g" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+    const eyes = o.eyes && !o.lit ? `<g filter="url(#g)" fill="#fff1c4">${eyesOf(t).map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y + ry * .2}" rx="${rx}" ry="${f1(ry * .62)}"/>`).join('')}</g>` : '';
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VB}" width="260" height="280"><style>.shadow{display:none}</style><defs>${f}</defs><g${o.lit ? '' : ' filter="url(#s)"'}>${inner}</g>${eyes}</svg>`;
+    return (silCache[key] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+  };
+  // Telur kecil (kepala kartu soal, ~30 px): kaca gelap, sepasang mata menyala, cahaya dan retakan ikut progres. p: 0..1, k: modul selesai.
+  const nestMini = (p, k) => {
+    p = Math.max(0, Math.min(1, +p || 0)); k = Math.max(0, Math.min(4, k | 0));
+    const id = 'nm' + (++uid);
+    return `<svg class="egg nm" viewBox="0 0 200 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Telur bayangan, ${Math.round(p * 100)}% terisi">` +
+      `<defs><radialGradient id="${id}g" cx=".45" cy=".35" r=".75"><stop offset="0" stop-color="#4a3d8f" stop-opacity=".55"/><stop offset="1" stop-color="#120e24" stop-opacity=".9"/></radialGradient>` +
+      `${blob(id + 'c', '#ffe2a0')}<filter id="${id}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>` +
+      `<path d="${EGG}" fill="url(#${id}g)"/><circle cx="100" cy="140" r="${f1(30 + 40 * p)}" fill="url(#${id}c)" opacity="${f1(.15 + .6 * p)}"/>` +
+      `<path d="M62 196C62 150 78 118 100 118C122 118 138 150 138 196Z" fill="${SIL_INK}"/>` +
+      `<g filter="url(#${id}f)" fill="#fff1c4"><ellipse class="eye" cx="88" cy="146" rx="7" ry="5"/><ellipse class="eye" cx="112" cy="146" rx="7" ry="5"/></g>` +
+      CRACK.slice(0, k).map(d => `<path d="${d}" fill="none" stroke="#fff6d6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`).join('') +
+      `<path d="${EGG}" fill="none" stroke="#cfc6ff" stroke-width="6" opacity=".7"/><ellipse cx="74" cy="80" rx="9" ry="17" fill="#fff" opacity=".3" transform="rotate(-25 74 80)"/></svg>`;
+  };
+  G.KARAKTER = {svg: charSVG, egg: eggSVG, fam, sil: silURI, eyes: eyesOf, nestMini, NEST_COL};
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -84,7 +84,7 @@ Keputusan pemilik: tetap pakai yang sekarang (V0).
 ## Momen terungkap: telur membuka peta tipe (`pratinjau-terungkap.html`)
 Lanjutan dari animasi "peta 16 tipe mengacak" di `pratinjau-karakter.html`, yang belum pernah dipasang di web. Diubah dari kesan undian menjadi **penyaringan**, supaya hasil tidak terkesan untung-untungan: urutan padam mengikuti kecocokan dari jawaban (`R.fits`, yang paling tidak cocok padam duluan). Draf memakai urutan tiruan; web asli memakai `R.fits`.
 
-Alur setelah ketukan ke-5 (sekitar 17–18 detik, ketuk panggung untuk melewati, langsung ke keadaan akhir kalau "kurangi gerakan" aktif):
+Alur setelah ketukan ke-5 (sekitar 17–18 detik; sejak 3 Des 2026 hanya bisa dilewati dengan tombol Lewati, bukan ketuk panggung; langsung ke keadaan akhir kalau "kurangi gerakan" aktif):
 1. Telur pecah, inti cahaya meledak, 16 kotak terbang keluar dari telur.
 2. Penyaringan (versi 2, lebih intens atas permintaan pemilik, sekitar 6,5 detik), makin sedikit makin pelan dan tegang. Angka "tipe tersisa" besar berdetak tiap ada yang keluar:
    - 16 → 11: sorotan cahaya memindai peta dari atas ke bawah, lima kotak terjauh menyala merah dan bergetar, lalu pecah satu per satu jadi empat keping + debu bintang, layar bergetar.
@@ -117,7 +117,7 @@ Masukan ke pemilik: peta 16 tipe di beranda kurang menarik; usul diganti telur t
 Belum dipasang; menunggu pilihan pemilik. Catatan untuk pemasangan: beranda sudah punya telur progres (`eggBox`) untuk yang sedang mengisi, jadi jangan sampai ada dua telur sekaligus; ukur performa di HP pemilik (16 SVG beranimasi).
 
 ### B2 "Mata di Kegelapan" (`pratinjau-telur-bayangan.html`)
-Pemilik memilih B, tapi tidak mau siluetnya terungkap saat diketuk. B2 (gambar `gambar/telur-bayangan-b2.jpg`, `gambar/telur-bayangan-b2-siap.jpg`): siluet berpinggiran warna family dengan mata menyala (posisi mata diambil dari SVG karakter), berkedip acak, melirik mengikuti kursor/jari; ketuk = gelombang cahaya dari titik ketuk, telur bergoyang, semua kaget (mata membesar), menyebar menjauh lalu kembali, tiga terdekat memunculkan "!"; sesekali satu siluet mendekat ke kaca mengintip lalu kembali. Warna tidak pernah terbuka. Satu telur untuk tiga keadaan (belum mulai / sedang mengisi: cahaya, bintang, dan retakan bertambah / siap menetas: bergetar, ketuk 5x), supaya beranda tidak punya dua telur.
+Pemilik memilih B, tapi tidak mau siluetnya terungkap saat diketuk. B2 (gambar `gambar/telur-bayangan-b2.jpg`, `gambar/telur-bayangan-b2-siap.jpg`): siluet berpinggiran warna family dengan mata menyala (posisi mata diambil dari SVG karakter), berkedip acak, melirik mengikuti kursor/jari; ketuk = gelombang cahaya dari titik ketuk, telur bergoyang, semua kaget (mata membesar), menyebar menjauh lalu kembali, tiga terdekat memunculkan "!"; sesekali satu siluet mendekat ke kaca mengintip lalu kembali. Warna tidak pernah terbuka. **Sudah dipasang** (3 Des 2026) dengan reaksi diketuk yang diganti jadi tiga tingkat marah (lihat CHANGELOG); draf ini masih memakai reaksi lama (kaget dan menyebar). Satu telur untuk tiga keadaan (belum mulai / sedang mengisi: cahaya, bintang, dan retakan bertambah / siap menetas: bergetar, ketuk 5x), supaya beranda tidak punya dua telur.
 
 ## Arsip (`arsip/`)
 | File | Isi | Asal |

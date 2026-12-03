@@ -32,6 +32,15 @@ Live: https://tendorethane-code.github.io/mbti/
 - PDF: tiap bagian di "Angka di balik hasilmu" tidak terbelah antarhalaman.
 - Semua berjalan di browser. Tidak ada jawaban yang dikirim ke server.
 
+## Telur Bayangan (satu cerita dari beranda sampai hasil)
+- **Beranda**: telur kaca berisi 16 siluet tipe ("16 kemungkinan. Salah satunya kamu.") menggantikan peta 16 tipe; legenda 4 family tetap. Siluet hitam pekat dengan aura warna family dan cahaya pinggir, mata menyala yang berkedip dan melirik ke kursor, sesekali satu mendekat ke kaca.
+- **Diketuk**: makin sering makin marah: menyipit ("Hm?"), mata jingga dan miring ("Mereka tidak suka diganggu."), lalu merah, bergetar, aura merah, telur bergemuruh ("Tak tersentuh."); tenang lagi setelah ~2,6 detik. Warna asli tidak pernah terbuka.
+- **Mengisi soal**: telur yang sama makin terang dan retak tiap modul (beranda, layar selesai modul; telur mini di kepala kartu soal).
+- **Menetas**: telur bergetar; tiap ketukan menambah retakan dan bayangannya makin marah; ketukan ke-5 membuka momen terungkap, dan 16 kotak yang disaring berisi siluet yang sama. Kotak pemenang berubah jadi karakter berwarna sebelum karakter keluar.
+- **Setelah menetas**: di beranda bayanganmu menyala berwarna di antara 15 siluet lain.
+- Momen terungkap hanya bisa dilewati dengan tombol **Lewati** (ketukan di panggung dan Esc tidak melewatinya), supaya yang mengetuk telur cepat-cepat tidak melewatkan animasinya.
+- Netral: susunan, gerak, dan reaksi sama untuk semua orang; hanya jumlah soal dan modul selesai yang mengubah cahaya dan retakan.
+
 ## Bahasa
 Soal memakai "kamu", pernyataan Big Five dan fungsi memakai "saya". Bahasanya rapi tapi tetap santai. Unit test menolak kata gaul seperti lu/gw/nggak di soal dan tampilan.
 
@@ -59,7 +68,7 @@ Facet Expressive, Active, dan Enthusiastic, serta semua facet T/F dan J/P, digan
 - `data.js`: semua soal, masing-masing dengan id tetap, plus bank soal Pendalaman
 - `legacy.js`: urutan soal versi lama, untuk membaca file dan link lama
 - `core.js`: logika skor, migrasi file lama, ringkasan kepribadian, link hasil (tanpa DOM, bisa dites di Node)
-- `karakter.js`: karakter per tipe (Roh Peta, SVG) dan Telur Nebula yang terbentuk selama mengisi soal; draf dan semua opsinya di `docs/desain/`
+- `karakter.js`: karakter per tipe (Roh Peta, SVG), siluet tipe untuk Telur Bayangan (`KARAKTER.sil`, `KARAKTER.eyes`, `KARAKTER.nestMini`), dan Telur Nebula lama; draf dan semua opsinya di `docs/desain/`
 - `penjelasan.js`: penjelasan istilah di halaman hasil (8 cognitive functions, facet Step II, Big Five dan facet-nya)
 - `ikon.svg`, `ikon-180.png`, `ikon-192.png`: logo "Rasi Empat" (ikon tab, ikon layar utama HP, tanda merek di bilah atas); sumbernya draf E di `docs/desain/logo/logo-draf.js`
 - `audio/musik-terungkap.mp3`: musik momen terungkap, hasil render sintesis Web Audio di `index.html` dengan kualitas penuh (supaya HP lemah tidak perlu menyintesis orkestra secara langsung). Dibuat ulang dengan `node tools/render-musik.mjs` (butuh Playwright dan ffmpeg) setiap kali musiknya diubah; alat itu juga menulis ulang baris `MUS_FILE` di `index.html`

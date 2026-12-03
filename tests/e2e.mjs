@@ -128,9 +128,13 @@ try {
   check('total soal 189', (await text('#totalQ')) === '189');
   check('tema bawaan: gelap', (await ev("document.documentElement.dataset.theme")) === 'dark' && (await ev("getComputedStyle(document.body).backgroundColor")) === 'rgb(18, 16, 25)');
   check('pilihan tema ada di atas, "Gelap" aktif', await ev(`document.querySelector('.topbar [data-theme-set="dark"]').getAttribute('aria-pressed')==='true'&&document.querySelector('.topbar').getBoundingClientRect().top<60`));
-  check('HP: peta tipe tampil di atas daftar modul', await ev("document.getElementById('ttHome').getBoundingClientRect().top<document.getElementById('mods').getBoundingClientRect().top"));
-  check('HP: peta tipe kelihatan di layar pertama', await ev("document.getElementById('ttHome').getBoundingClientRect().top<innerHeight*0.75"));
-  check('peta beranda: 16 sel, 4 family', await ev("document.querySelectorAll('#ttHome .cell').length===16&&new Set([...document.querySelectorAll('#ttHome small')].map(s=>s.textContent)).size===4"));
+  check('HP: telur bayangan tampil di atas daftar modul', await ev("document.getElementById('nestHome').getBoundingClientRect().top<document.getElementById('mods').getBoundingClientRect().top"));
+  check('HP: telur bayangan kelihatan di layar pertama', await ev("document.getElementById('nestHome').getBoundingClientRect().top<innerHeight*0.75"));
+  check('telur beranda: 16 siluet (bukan karakter berwarna), 4 family di legenda, 32 mata hidup', await ev("document.querySelectorAll('#nestHome .ns-ch').length===16&&new Set([...document.querySelectorAll('#nestHome .ns-ch')].map(c=>c.className.match(/f-(\\w\\w)/)[1])).size===4&&!document.querySelector('#nestHome .ns-ch.lit')&&!document.querySelector('#nestHome svg.chr')&&document.querySelectorAll('#nestHome .ns-e').length===32&&document.querySelectorAll('#famKey span').length===4"));
+  // Diketuk makin marah (tingkat 1..3), lalu tenang lagi; warnanya tidak pernah terbuka.
+  await ev("(()=>{const n=document.querySelector('#nestHome .nest');for(let i=0;i<3;i++)n.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:100,clientY:300}))})()");
+  const mad = await ev("document.querySelector('#nestHome .nest').classList.contains('m3')&&/Tak tersentuh/.test(document.getElementById('nestCap').textContent)&&!document.querySelector('#nestHome .ns-ch.lit')");
+  check('telur beranda: diketuk 3x jadi marah, tetap siluet, lalu tenang lagi', mad && await waitFor("!/m[123]/.test(document.querySelector('#nestHome .nest').className)&&/16 kemungkinan/.test(document.getElementById('nestCap').textContent)", 4000));
   check('HP: nggak ada scroll ke samping (beranda)', await noOverflow());
   check('HP: tombol beranda rapi 2×2 sama lebar (Lihat hasil + Simpan, Buka file + Mulai baru)', await ev("(()=>{const b=['goRes','goShare','openFile','askReset'].map(i=>document.getElementById(i).getBoundingClientRect());return Math.abs(b[0].top-b[1].top)<2&&Math.abs(b[2].top-b[3].top)<2&&b[2].top>b[0].top&&Math.abs(b[0].width-b[1].width)<2&&Math.abs(b[0].width-b[2].width)<2})()"));
   check('"Lihat hasil" mati sebelum ada modul selesai', await ev("document.getElementById('goRes').disabled"));
@@ -172,7 +176,7 @@ try {
   check('tombol modul berubah jadi "Lanjutkan"', (await text('#mods button[data-m="0"]')) === 'Lanjutkan');
   check('beranda: sapaan lanjutkan dengan sisa soal dan rasi kecil di kartu modul', await ev("(()=>{const w=document.getElementById('welcome');return !w.hidden&&/Tinggal 43 soal di Inti/.test(w.textContent)&&!!w.querySelector('.rasi')&&!!document.querySelector('#mods .mod .rasi-mini .rasi')})()"), await text('#welcome'));
 
-  check('beranda: telur misterius muncul setelah menjawab, belum ada karakter', await ev("(()=>{const b=document.getElementById('eggBox');return !b.hidden&&!!b.querySelector('svg.egg')&&!b.querySelector('.chr')&&/Telur misterius/.test(b.textContent)})()"));
+  check('beranda: telur bayangan menunjukkan progres setelah menjawab, belum ada karakter', await ev("(()=>{const b=document.getElementById('eggBox');return b.hidden&&/Telurmu \\d+% terisi/.test(document.getElementById('nestCap').textContent)&&!document.querySelector('#nestHome .ns-ch.lit')&&!document.querySelector('#nestHome .chr')})()"));
 
   // C. Kerjain semua modul
   await click('#mods button[data-m="0"]');
@@ -188,12 +192,12 @@ try {
       await waitFor(`document.getElementById('quiz').hidden||document.getElementById('qCount').textContent!==${JSON.stringify(before)}`, 3000);
     } else if (await visible('done')) {
       if ((await text('#doneText')).includes('Semua modul utama selesai') && (await text('#doneNext')) === 'Lanjut ke Pendalaman') deepPrompt = true;
-      if (!sawCrack && await ev("!!document.querySelector('#doneIc .doneegg svg.egg')&&/Retakan baru/.test(document.getElementById('doneIc').textContent)")) sawCrack = true;
+      if (!sawCrack && await ev("!!document.querySelector('#doneIc .doneegg .nest.live')&&/Retakan baru/.test(document.getElementById('doneIc').textContent)")) sawCrack = true;
       if (!sawHatch && (await text('#doneTitle')) === 'Telurmu siap menetas!') {
         // Belum menetas sebelum diketuk; tiap ketukan menambah retakan; ketukan ke-5 menetas.
         const notYet = await ev("!!document.querySelector('#doneIc .hatch.tap')&&!document.querySelector('#doneIc .hatch.open')&&/Ketuk telurnya/.test(document.getElementById('doneIc').textContent)");
         const cracks = [];
-        for (let i = 0; i < 5; i++) { cracks.push(await ev("(document.querySelector('#doneIc .hatch .egg')||{outerHTML:''}).outerHTML.split('stroke=\"#fff6d6\" stroke-width=\"2\"').length-1")); await ev("document.querySelector('#doneIc .hatch').click()"); await sleep(120); }
+        for (let i = 0; i < 5; i++) { cracks.push(await ev("document.querySelectorAll('#doneIc .hatch .ns-cr path[stroke=\"#fff6d6\"]').length")); await ev("document.querySelector('#doneIc .hatch').click()"); await sleep(120); }
         // Ketukan ke-5 membuka momen terungkap layar penuh; telur di tempat baru menetas setelah ditutup.
         ungOpen = await waitFor("!document.getElementById('ungkap').hidden&&document.querySelectorAll('#ungSt .u-tile').length===16&&!document.querySelector('#doneIc .hatch.open')", 2000);
         const ungDone = await waitFor("!document.getElementById('ungOk').hidden", 30000);
@@ -235,6 +239,12 @@ try {
   const replayWait = await ev("!!document.querySelector('#res .hchar.m .hatch.tap')&&!document.querySelector('#res .hchar.m .hatch.open')");
   for (let i = 0; i < 5; i++) { await ev("document.querySelector('#res .hchar.m .hatch').click()"); await sleep(80); }
   const skipOk = await waitFor("!document.getElementById('ungkap').hidden&&!document.getElementById('ungSkip').hidden", 2000);
+  // Animasi hanya bisa dilewati lewat tombol Lewati: ketukan di panggung (mis. ketuk telur terus-terusan) dan Esc tidak melewatinya.
+  await waitFor("document.querySelectorAll('#ungSt .u-tile').length===16", 2000);
+  for (let i = 0; i < 4; i++) { await ev("document.getElementById('ungSt').click()"); await sleep(30); }
+  await cmd('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Escape', code: 'Escape'});
+  await sleep(150);
+  check('momen terungkap: ketukan di panggung dan Esc tidak melewati animasi', skipOk && await ev("!document.getElementById('ungkap').hidden&&document.getElementById('ungOk').hidden&&!document.getElementById('ungSkip').hidden&&document.querySelectorAll('#ungSt .u-tile').length===16"));
   // Tombol suara: bisa dimatikan dan dinyalakan, pilihan disimpan.
   const sndOn = await ev("document.getElementById('ungSnd').getAttribute('aria-pressed')==='true'");
   await ev("document.getElementById('ungSnd').click()");
@@ -489,13 +499,13 @@ try {
   await viewport(1280, 900, false);
   check('laptop: nggak ada scroll ke samping (hasil)', await noOverflow());
   await shot('06-hasil-laptop-gelap');
-  const darkCell = await ev("document.querySelector('#ttHome .cell').style.background");
+  const darkCell = await ev("getComputedStyle(document.querySelector('#nestHome .ns-egg')).boxShadow");
   const darkTop = await ev("document.querySelector('#ttRes .cell[data-rank=\"1\"]').style.background");
   await click('#res [data-theme-set="light"]');
   await sleep(150);
   check('tema terang: latar putih', (await ev("getComputedStyle(document.body).backgroundColor")) === 'rgb(255, 255, 255)');
   check('tema terang: tombol di hasil & di atas sama-sama aktif', (await ev(`[...document.querySelectorAll('[data-theme-set="light"]')].every(b=>b.getAttribute('aria-pressed')==='true')`)));
-  check('tema terang: warna peta beranda ikut ganti', (await ev("document.querySelector('#ttHome .cell').style.background")) !== darkCell);
+  check('tema terang: kaca telur beranda ikut ganti', (await ev("getComputedStyle(document.querySelector('#nestHome .ns-egg')).boxShadow")) !== darkCell);
   check('tema terang: warna tabel hasil ikut ganti', (await ev("document.querySelector('#ttRes .cell[data-rank=\"1\"]').style.background")) !== darkTop);
   await click('#dlCard');
   check('kartu PNG ikut tema terang', await waitFor(`(${px})==='255,255,255'`, 6000));
@@ -507,7 +517,7 @@ try {
   await shot('07-hasil-laptop-terang');
   await load();
   check('tema terang tetap setelah muat ulang', (await ev("document.documentElement.dataset.theme")) === 'light');
-  check('laptop: peta di kanan judul', await ev("(()=>{const a=document.getElementById('ttHome').getBoundingClientRect(),b=document.querySelector('#home h1').getBoundingClientRect();return a.left>b.right-1&&a.top<b.bottom+200})()"));
+  check('laptop: telur di kanan judul', await ev("(()=>{const a=document.getElementById('nestHome').getBoundingClientRect(),b=document.querySelector('#home h1').getBoundingClientRect();return a.left>b.right-1&&a.top<b.bottom+200})()"));
   await shot('08-beranda-laptop-terang');
   await click('.topbar [data-theme-set="dark"]');
   check('balik ke tema gelap dari tombol atas', (await ev("getComputedStyle(document.body).backgroundColor")) === 'rgb(18, 16, 25)');
@@ -552,9 +562,9 @@ try {
      await ev("window.__acN=0;if(!window.__acW){window.__acW=1;const A=window.AudioContext;window.AudioContext=class extends A{constructor(...a){super(...a);window.__acN++}}}" + (pre || ''));
      await ev("document.querySelector('#res .hchar-cap.m [data-hatch]').click()"); await sleep(1500);
      const warm = await ev("window.__acN===1");
-     await ev("window.__egg=document.querySelector('#res .hchar.m .hatch .egg')");
+     await ev("window.__egg=document.querySelector('#res .hchar.m .hatch .nest')");
      const same = [];
-     for (let i = 0; i < 5; i++) { if (i) same.push(await ev("document.querySelector('#res .hchar.m .hatch .egg')===window.__egg")); await ev("document.querySelector('#res .hchar.m .hatch').click()"); await sleep(60); }
+     for (let i = 0; i < 5; i++) { if (i) same.push(await ev("document.querySelector('#res .hchar.m .hatch .nest')===window.__egg")); await ev("document.querySelector('#res .hchar.m .hatch').click()"); await sleep(60); }
      await waitFor("!document.getElementById('ungkap').hidden", 2000); await ev("document.getElementById('ungSkip').click()");
      await waitFor("!document.getElementById('ungDiag').hidden", 3000);
      const diag = await ev("document.getElementById('ungDiag').textContent");

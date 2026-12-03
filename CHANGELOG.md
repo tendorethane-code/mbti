@@ -7,6 +7,19 @@
 - Perbaikan (khusus WebKit saat mencetak, Chrome tidak berubah: tetap 13 halaman untuk ENTP, INFP, ISTJ): isi dibagi jadi blok `.keep` yang tidak terbelah (judul + tim, tiap fungsi + penjelasannya, tabel urutan, i/e, skor mentah); kolom skor fungsi ditumpuk; kartu Big Five jadi baris yang utuh dan Big Five mulai di halaman baru; "Seberapa bisa dipegang" jadi halaman penuh (tidak putih separuh); jarak tepi 8 mm. Hasil uji WebKit: 15 halaman, tidak ada teks atau kartu yang terbelah (ENTP, INFP, ISTJ).
 - Tetap tidak bisa diubah dari halaman: tepi kertas putih dan baris URL/nomor halaman dari iOS.
 
+### Telur Bayangan: satu cerita dari beranda sampai momen terungkap
+`?v=2026-12-03-1` untuk semua script (karakter.js berubah).
+- Pemilik memilih draf B (siluet) dengan syarat: tidak terungkap saat diketuk, siluetnya "super cool", reaksi diketuk lebih sangar, dan animasinya disambung jadi cerita.
+- **Beranda**: peta 16 tipe diganti telur kaca berisi 16 siluet (hitam pekat, aura warna family, cahaya pinggir dari kiri atas, mata menyala setengah terpejam yang berkedip dan melirik ke kursor/jari, sesekali satu mendekat ke kaca). Legenda 4 family tetap.
+- **Diketuk makin marah** (tiga tingkat): menyipit → mata jingga dan miring, membesar → mata merah, bergetar, aura merah, telur bergemuruh, gelombang "perisai" di kaca dari titik ketuk, "!"/"!!" di atas yang terdekat, keterangan "Hm?" / "Mereka tidak suka diganggu." / "Tak tersentuh.". Tenang lagi ~2,6 detik setelah ketukan terakhir. Warna asli tidak pernah terbuka.
+- **Satu telur untuk seluruh cerita**: progres (cahaya, bintang, retakan per modul) tampil di telur yang sama di beranda dan layar selesai modul; kotak "Telur misterius" di beranda tidak dipakai lagi untuk progres. Telur mini di kepala kartu soal: kaca gelap dengan sepasang mata menyala.
+- **Menetas**: telur bergetar; ketukan 1–4 menambah retakan (telur yang sama, tidak digambar ulang) dan menaikkan tingkat marah; ketukan ke-5 membuka momen terungkap.
+- **Momen terungkap**: telur yang pecah adalah telur bayangan, dan 16 kotak yang disaring berisi siluet yang sama (dengan mata menyala). Kotak pemenang berubah jadi karakter berwarna, lalu karakter keluar seperti sebelumnya.
+- **Lewati hanya lewat tombol Lewati**. Masukan pemilik: banyak yang tidak tahu ada animasinya karena mengetuk telur cepat-cepat, ketukan berikutnya jatuh di panggung dan melewati animasi. Ketukan di panggung dan Esc kini tidak melewati apa pun (Esc tetap menutup setelah selesai).
+- Setelah menetas, bayanganmu menyala berwarna di telur beranda.
+- Performa (Chromium, CPU diperlambat 6x, layar HP): telur diam 60 fps tanpa frame panjang; saat diketuk 3x ada beberapa frame > 34 ms (p95 50 ms). Perlu dicek di HP pemilik lewat `#dev`.
+- Tes: 180 E2E (baru: telur beranda 16 siluet + marah lalu tenang, ketukan/Esc tidak melewati animasi).
+
 ### Navigasi di hasil
 - **Tombol/gesture Kembali** (geser dari tepi di iPad/iPhone, tombol back Android) kini membawa ke beranda. Dulu halaman hasil dan soal tidak punya entri riwayat, jadi Kembali keluar dari situs. Antarlayar (soal → selesai → hasil) entrinya diganti, bukan ditambah. Link hasil yang dibuka langsung tidak diberi entri, jadi Kembali tetap ke aplikasi asal link.
 - **Dok bawah (Beranda, Ke atas, Bagikan) selalu tampil** setelah tombol Bagikan di atas terlewat. Dulu hanya muncul saat menggulir ke atas, dan di iPad susah dimunculkan. Jarak dalam dok sama di semua sisi (7 px, tombol Bagikan tidak lagi mepet ke tepi), latar lebih padat supaya teks di belakangnya tidak mengganggu, jarak dari bawah layar memperhitungkan area aman iPhone, dan halaman hasil diberi ruang di bawah supaya isi terakhir tidak tertutup dok.
