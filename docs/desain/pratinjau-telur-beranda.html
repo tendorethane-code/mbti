@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Telur Beranda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Draf pengganti peta 16 tipe di beranda: telur kaca transparan berisi 16 karakter yang bergoyang.
+   Tiga varian: A Akuarium (karakter berwarna), B Bayangan (siluet, "yang mana kamu?"), C Arus Bintang (karakter mengorbit di dua pusaran).
+   Semua gerak transform/opacity, mati kalau "kurangi gerakan" aktif. */
+:root{--bg:#121019;--ink:#ecebf3;--mute:#a9a6ba;--pan:#1c1928;--line:#2e2a3c;--acc:#b7a1e0;--glass:rgba(190,175,255,.10);--rim:rgba(220,210,255,.55)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#ffffff;--ink:#15151a;--mute:#5d5b6b;--pan:#f4f2fb;--line:#e2dfeb;--glass:rgba(90,70,190,.07);--rim:rgba(90,70,190,.45)}}
+:root[data-theme="light"]{--bg:#ffffff;--ink:#15151a;--mute:#5d5b6b;--pan:#f4f2fb;--line:#e2dfeb;--glass:rgba(90,70,190,.07);--rim:rgba(90,70,190,.45)}
+*{box-sizing:border-box}
+body{margin:0 auto;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;padding:24px 16px 60px;max-width:1180px}
+h1{margin:0 0 6px;font-size:26px}h2{margin:0 0 2px;font-size:19px}p{color:var(--mute);margin:0 0 14px;max-width:72ch;line-height:1.5}
+.themes{display:flex;gap:6px;margin:10px 0 22px;flex-wrap:wrap}.themes button{font:inherit;font-weight:700;border-radius:999px;border:1px solid var(--line);background:var(--pan);color:var(--ink);padding:8px 14px;cursor:pointer}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:900px){.row{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:22px;padding:16px 16px 18px;text-align:center}
+.card p{font-size:13px;margin:4px auto 12px}
+.hint{font-size:12.5px;color:var(--mute);margin-top:10px}
+
+/* ---------- Telur kaca ---------- */
+.stage{position:relative;width:min(100%,360px);margin:6px auto 0;aspect-ratio:200/236;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+.egg{position:absolute;inset:4% 3% 6%;border-radius:50% 50% 50% 50%/62% 62% 40% 40%;overflow:hidden;isolation:isolate;
+  background:radial-gradient(120% 90% at 50% 35%,var(--glass),transparent 70%),radial-gradient(70% 50% at 50% 100%,rgba(127,214,198,.10),transparent);
+  box-shadow:inset 0 0 0 2px var(--rim),inset 0 -18px 40px rgba(120,100,230,.18),inset 0 14px 30px rgba(255,255,255,.06),0 20px 50px rgba(80,60,180,.22)}
+.egg>*{position:absolute}
+.neb{inset:-20%;background:radial-gradient(30% 26% at 30% 30%,rgba(185,166,255,.35),transparent 70%),radial-gradient(28% 24% at 72% 62%,rgba(127,214,198,.25),transparent 70%),radial-gradient(30% 24% at 40% 85%,rgba(255,184,160,.25),transparent 70%);animation:spin 40s linear infinite}
+/* arus bintang: dua lapis titik yang mengalir naik terus (satu lapis = dua kali tinggi telur, digeser setengahnya) */
+.flow{left:0;right:0;top:0;height:200%;background-image:radial-gradient(1.4px 1.4px at 12% 8%,#fff,transparent),radial-gradient(1px 1px at 33% 21%,#fff,transparent),radial-gradient(1.6px 1.6px at 58% 13%,#fff,transparent),radial-gradient(1px 1px at 81% 30%,#fff,transparent),radial-gradient(1.2px 1.2px at 22% 41%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 46%,#fff,transparent),radial-gradient(1px 1px at 45% 36%,#fff,transparent),radial-gradient(1.3px 1.3px at 90% 9%,#fff,transparent);background-size:100% 50%;opacity:.75;animation:rise 14s linear infinite}
+.flow.f2{opacity:.4;animation-duration:22s;transform:scale(1.4)}
+:root[data-theme="light"] .flow{filter:invert(.6)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .flow{filter:invert(.6)}}
+@keyframes rise{to{transform:translateY(-50%)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.shine{left:16%;top:9%;width:16%;height:30%;border-radius:50%;background:linear-gradient(160deg,rgba(255,255,255,.32),rgba(255,255,255,0));transform:rotate(-24deg);z-index:30;pointer-events:none}
+.shine2{right:14%;bottom:12%;width:10%;height:9%;border-radius:50%;background:rgba(255,255,255,.18);z-index:30;filter:blur(2px)}
+.shadow{position:absolute;left:24%;right:24%;bottom:1%;height:5%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.35),transparent)}
+
+/* ---------- Karakter di dalam telur ---------- */
+.ch{width:var(--s,21%);margin-left:calc(var(--s,21%) / -2);margin-top:calc(var(--s,21%) * -.55);left:var(--x);top:var(--y);z-index:var(--z,10);
+  animation:drift var(--d,7s) ease-in-out var(--dl,0s) infinite alternate;will-change:transform}
+.ch .in{display:block;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.ch svg{display:block;width:100%;height:auto;overflow:visible}
+.ch.back{opacity:.72;--s:16%}
+@keyframes drift{0%{transform:translate(0,0) rotate(-5deg)}33%{transform:translate(9%,-12%) rotate(4deg)}66%{transform:translate(-7%,-4%) rotate(-2deg)}100%{transform:translate(4%,10%) rotate(6deg)}}
+/* goyang per family (sama dengan gaya gerak karakter di web) */
+.chr .body{transform-box:view-box;transform-origin:100px 205px}
+.f-NF .body{animation:nf 3.6s ease-in-out infinite}@keyframes nf{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
+.f-NT .body{animation:nt 3.2s ease-in-out infinite}@keyframes nt{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}60%{transform:rotate(5deg)}}
+.f-SJ .body{animation:sj 3.4s ease-in-out infinite}@keyframes sj{0%,100%{transform:scale(1,1)}50%{transform:scale(1.05,.96)}}
+.f-SP .body{animation:sp 1.3s cubic-bezier(.3,0,.4,1) infinite}@keyframes sp{0%,100%{transform:translateY(0) scale(1.05,.95)}50%{transform:translateY(-16px) scale(.97,1.03)}}
+.chr .shadow{display:none}
+/* ketukan: telur bergoyang, semua karakter meloncat */
+.stage.tap .egg{animation:wob .6s cubic-bezier(.3,1.5,.5,1)}
+@keyframes wob{0%{transform:rotate(0)}25%{transform:rotate(-5deg) scale(1.02)}55%{transform:rotate(4deg)}80%{transform:rotate(-2deg)}100%{transform:rotate(0)}}
+.stage.tap .ch .in{transform:translateY(-22%) scale(1.08)}
+
+/* B: bayangan dengan pinggiran warna family; ketuk = mengintip warnanya sebentar */
+.v-b .ch svg{filter:brightness(0) drop-shadow(0 0 3px var(--c)) drop-shadow(0 0 7px var(--c));transition:filter .4s}
+.v-b .stage.peek .ch svg{filter:none}
+.v-b .q{left:0;right:0;top:46%;z-index:40;font-weight:800;font-size:clamp(20px,6vw,28px);color:#fff;text-shadow:0 0 18px rgba(185,166,255,.9);transition:opacity .3s;pointer-events:none}
+.v-b .stage.peek .q{opacity:0}
+:root[data-theme="light"] .v-b .q{color:#2b2236;text-shadow:0 0 14px #fff,0 0 4px #fff}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .v-b .q{color:#2b2236;text-shadow:0 0 14px #fff,0 0 4px #fff}}
+
+/* C: dua pusaran (cincin 3D) yang berputar berlawanan arah, karakter selalu menghadap depan */
+.v-c .ring{left:50%;top:var(--ry);width:var(--rw);aspect-ratio:1;margin-left:calc(var(--rw) / -2);margin-top:calc(var(--rw) / -2);transform:rotateX(70deg);transform-style:preserve-3d}
+.v-c .egg{perspective:900px}
+.v-c .ring .trail{position:absolute;inset:0;border-radius:50%;border:2px dotted rgba(255,240,200,.55);box-shadow:0 0 18px rgba(185,166,255,.35),inset 0 0 18px rgba(185,166,255,.35)}
+.v-c .spin{position:absolute;inset:0;transform-style:preserve-3d;animation:spin var(--rt) linear infinite var(--dir)}
+.v-c .slot{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transform:rotate(var(--a)) translateX(calc(var(--rr) * 1px))}
+.v-c .face{position:absolute;transform-style:preserve-3d;animation:spin var(--rt) linear infinite reverse var(--dir)}
+.v-c .up{position:absolute;width:var(--cw);left:calc(var(--cw) / -2);bottom:0;transform:rotate(calc(var(--a) * -1)) rotateX(-70deg);transform-origin:50% 100%;transform-style:preserve-3d}
+.v-c .up svg{display:block;width:100%;height:auto;overflow:visible}
+
+@media(prefers-reduced-motion:reduce){.stage *,.stage{animation:none!important;transition:none!important}}
+.legend{display:flex;justify-content:center;gap:6px 14px;flex-wrap:wrap;font-size:12.5px;margin-top:10px;color:var(--mute)}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c)}
+</style>
+</head>
+<body>
+<h1>Telur di beranda (draf)</h1>
+<p>Pengganti peta 16 tipe di beranda: telur kaca transparan, di dalamnya 16 karakter Roh Peta bergoyang sesuai gaya family-nya, dengan arus bintang yang terus mengalir naik. Ketuk telurnya. Semua varian sama untuk semua pengunjung (tidak bergantung jawaban).</p>
+<div class="themes"><button type="button" data-t="dark">Gelap</button><button type="button" data-t="light">Terang</button><button type="button" data-t="">Ikuti sistem</button></div>
+<div class="row">
+  <div class="card v-a"><h2>A. Akuarium Bintang</h2><p>16 karakter berwarna melayang bebas. Paling meriah, langsung terlihat lucu.</p><div class="stage" id="sa"></div><div class="legend" id="la"></div><div class="hint">Ketuk: telur bergoyang, semua meloncat.</div></div>
+  <div class="card v-b"><h2>B. Bayangan Misteri</h2><p>Karakter berupa siluet berpendar warna family. Karakter tetap jadi kejutan saat menetas.</p><div class="stage" id="sb"></div><div class="legend" id="lb"></div><div class="hint">Ketuk: mengintip warnanya sebentar.</div></div>
+  <div class="card v-c"><h2>C. Arus Bintang</h2><p>Dua pusaran bintang berputar berlawanan arah, karakter ikut terbawa arus, lewat depan dan belakang.</p><div class="stage" id="sc"></div><div class="legend" id="lc"></div><div class="hint">Ketuk: telur bergoyang.</div></div>
+</div>
+<script src="../../data.js"></script><script src="../../legacy.js"></script><script src="../../core.js"></script><script src="../../karakter.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const FAMC={NT:'#8f7bff',NF:'#e0785f',SJ:'#6fb6ff',SP:'#f4c35a'},FAMN={NT:'Analyst',NF:'Diplomat',SJ:'Sentinel',SP:'Explorer'};
+// Urutan dicampur supaya family tidak bergerombol. [x%, y%, depan/belakang]
+const ORDER=['INFP','ESTJ','ENTP','ISFP','INTJ','ESFJ','ENFP','ISTP','ISTJ','ENFJ','ESTP','INTP','ISFJ','ESFP','INFJ','ENTJ'];
+const SPOT=[[40,19,1],[61,21,1],[27,35,0],[50,33,1],[72,36,0],[19,52,1],[40,50,0],[61,52,1],[81,51,0],[22,68,0],[42,67,1],[62,69,0],[80,67,1],[33,83,1],[52,84,0],[69,82,1]];
+const svgOf=t=>KARAKTER.svg(t);
+const legend=el=>{el.innerHTML=Object.keys(FAMN).map(k=>`<span style="--c:${FAMC[k]}">${FAMN[k]}</span>`).join('')};
+function shell(inner){return `<div class="shadow"></div><div class="egg"><div class="neb"></div><div class="flow"></div><div class="flow f2"></div>${inner}<div class="shine"></div><div class="shine2"></div></div>`}
+function floaty(){return ORDER.map((t,i)=>{const [x,y,front]=SPOT[i],f=KARAKTER.fam(t);
+  return `<div class="ch${front?'':' back'}" style="--x:${x}%;--y:${y}%;--z:${front?20:10};--d:${6+(i*7)%5}s;--dl:-${(i*1.7)%7}s;--c:${FAMC[f]}"><span class="in" style="transition-delay:${(i%5)*25}ms">${svgOf(t)}</span></div>`}).join('')}
+$('sa').innerHTML=shell(floaty());
+$('sb').innerHTML=shell(floaty()+'<div class="q">Yang mana kamu?</div>');
+// C: cincin atas 7, cincin bawah 9; ukuran dalam px dihitung dari lebar telur
+function rings(){const W=$('sc').clientWidth*.94,R=[{ry:'40%',rw:'72%',n:7,rt:'24s',dir:'normal'},{ry:'68%',rw:'86%',n:9,rt:'30s',dir:'reverse'}];let k=0;
+  return R.map(r=>`<div class="ring" style="--ry:${r.ry};--rw:${r.rw};--rt:${r.rt};--dir:${r.dir}"><div class="trail"></div><div class="spin">${Array.from({length:r.n},(_,i)=>{const t=ORDER[k++];
+    return `<div class="slot" style="--a:${(360/r.n*i).toFixed(1)}deg;--rr:${(W*parseFloat(r.rw)/200).toFixed(1)}"><div class="face"><div class="up" style="--cw:${Math.round(W*.17)}px">${svgOf(t)}</div></div></div>`}).join('')}</div></div>`).join('')}
+const drawC=()=>{$('sc').innerHTML=shell(rings())};drawC();addEventListener('resize',()=>{clearTimeout(drawC.t);drawC.t=setTimeout(drawC,200)});
+[$('la'),$('lb'),$('lc')].forEach(legend);
+document.querySelectorAll('.stage').forEach(s=>s.addEventListener('click',()=>{s.classList.remove('tap');void s.offsetWidth;s.classList.add('tap');setTimeout(()=>s.classList.remove('tap'),650);
+  if(s.id==='sb'){s.classList.add('peek');clearTimeout(s._p);s._p=setTimeout(()=>s.classList.remove('peek'),1400)}}));
+document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{b.dataset.t?document.documentElement.dataset.theme=b.dataset.t:delete document.documentElement.dataset.theme}));
+</script>
+</body>
+</html>

@@ -239,7 +239,8 @@ body:before{content:"";position:fixed;inset:-20vh -20vw;z-index:-1;pointer-event
 .perks li{display:flex;align-items:center;gap:8px;margin:0}
 .perks li:before{content:"✓";width:20px;height:20px;border-radius:50%;flex:none;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800}
 .tt .cell{border-radius:14px;transition:transform .2s ease}
-#ttHome .cell:hover{transform:translateY(-2px) scale(1.03)}
+/* Hanya di perangkat yang benar-benar punya hover: di iPad/iPhone :hover "nyangkut" setelah diketuk, jadi satu sel tampak lebih besar dan naik. */
+@media(hover:hover){#ttHome .cell:hover{transform:translateY(-2px) scale(1.03)}}
 .mods{gap:12px}
 .mod{background:var(--card);border-color:transparent;border-radius:18px;box-shadow:var(--shadow);padding:16px}
 :root[data-theme=dark] .mod{border-color:var(--line)}
@@ -558,6 +559,17 @@ body.ung-open>:not(#ungkap){visibility:hidden}body.ung-open>:not(#ungkap) *{anim
    dan iOS mengecilkannya pas selebar kertas; tinggi satu halaman jadi ~1003 px, lembar dibuat sedikit lebih pendek supaya tidak luber. */
 html.wk body{width:186mm;min-width:186mm;max-width:186mm}
 html.wk .spage{min-height:258mm}html.wk .pcover{min-height:255mm}
+/* Bagian 2 di WebKit (diuji dengan WebKitGTK 2.52, area cetak iOS): WebKit tidak bisa memecah isi grid/flex di batas halaman, jadi baris teks
+   terbelah dua. Bagian yang lebih tinggi dari satu halaman (.split) boleh terbelah, tapi hanya di antara blok .keep (blok biasa, tidak terbelah).
+   Kolom skor fungsi ditumpuk (bukan grid), kartu Big Five jadi inline-block (satu baris kartu = satu satuan yang tidak terbelah).
+   break-after:avoid tidak dihormati WebKit, jadi Big Five dimulai di halaman baru supaya judulnya tidak tertinggal sendirian. */
+.keep{break-inside:avoid}#res>section.band.split{break-inside:auto}
+html.wk .band{padding:14px 8mm}html.wk .pdivider{padding-left:8mm;padding-right:8mm}
+html.wk .split .keep{padding-top:6px}html.wk .grid2.g-fn{display:block}html.wk .grid2.g-fn>div+div{margin-top:14px}
+html.wk .b5band{break-before:page}html.wk .b5{display:block}
+html.wk .b5card{display:inline-block;vertical-align:top;width:calc((100% - 20px)/3);margin:0 10px 10px 0}html.wk .b5card:nth-child(3n){margin-right:0}
+/* Root tidak diwarnai WebKit di luar isi dokumen: halaman terakhir dibuat penuh supaya tidak putih separuh. */
+html.wk #pegang{break-before:page;min-height:258mm}
 .spage{position:relative;overflow:hidden;min-height:268mm;padding:16mm 14mm;break-after:page;display:flex;flex-direction:column;gap:6mm}
 .spage:before{content:"";position:absolute;width:120mm;height:120mm;border-radius:50%;right:-40mm;bottom:-40mm;background:radial-gradient(closest-side,var(--fam2),transparent);opacity:.18}
 .spage>*{position:relative}
@@ -1472,13 +1484,13 @@ function renderRes(keep){
     const gap=R.fn.filter(x=>x.a-x.b>=1.5).map(x=>x.f);
     const FI=f=>FN_INFO[f]||{lengkap:f,arti:'',contoh:'',kuat:'',lemah:''},last=R.fn.length-1;
     const team=[[0,0],[1,1],[2,2],[last,3]].map(([i,p])=>{const f=R.fn[i].f,x=FI(f),P=POS_INFO[p];return `<div class="tm"><span class="tm-r">${P.peran}</span><div class="tm-i">${ikon(f)}</div><b>${f} · ${x.lengkap}</b><p>${x.arti}</p><p class="tm-c">Contoh: ${x.contoh}</p><p class="tm-p">${P.arti}</p></div>`}).join('');
-    h+=`<section class="band pan"><div class="wrap"><h2>Cognitive functions: ${R.fn[0].f} memimpin, ${R.fn[last].f} paling bawah</h2><p class="lead">Teori Jung tentang delapan cara pikiran mengambil informasi (Sensing, iNtuition) dan memutuskan (Thinking, Feeling), masing-masing ke dalam diri (i) atau ke luar (e). Anggap sebagai bahasa untuk mengenali kebiasaan berpikir, bukan ukuran ilmiah.</p>
-    <h3>Tim di kepalamu</h3><p class="xhint tm-swipe">Geser untuk berkenalan dengan anggota timmu →</p><div class="team">${team}</div><p class="xhint">Ketuk tiap fungsi di bawah untuk penjelasan lengkap.</p>
-    <div class="grid2"><div><h3>Skor 8 fungsi</h3><p class="lead">Skor 1–5, gabungan pernyataan dan adu langsung.</p>${R.fn.map((x,i)=>{const I=FI(x.f);return `<button type="button" class="frow xrow" aria-expanded="false"><b>${x.f}</b><div class="bar ${i?'':'hi'}"><i style="width:${(x.g-1)/4*100}%"></i></div><span class="v">${nm(x.g)}</span><span class="fn-n">${ikon(x.f)}${I.lengkap}</span></button><div class="xp fx" hidden><p><b>${x.f} · ${I.lengkap}.</b> ${I.arti}</p><p>Contoh: ${I.contoh}</p><p>${i<3?'Ini termasuk andalanmu. '+I.kuat:i>=last-1?'Ini jarang kamu pakai. '+I.lemah:I.kuat}</p></div>`}).join('')}</div><div>
-    ${theo?`<h3>Urutan teori ${R.type} vs urutanmu</h3><table><thead><tr><th>Posisi</th><th>Teori ${R.type}</th><th>Hasilmu</th></tr></thead><tbody>${['Dominan','Auxiliary','Tertiary','Inferior'].map((p,i)=>`<tr><td>${p}</td><td>${theo[i]}</td><td><b>${R.fn[i].f}</b></td></tr>`).join('')}</tbody></table>`:''}
-    <h3>Fungsi introvert vs ekstravert</h3><div class="frow"><b>i</b><div class="bar hi"><i style="width:${(ip-1)/4*100}%"></i></div><span class="v">${nm(ip)}</span></div><div class="frow"><b>e</b><div class="bar"><i style="width:${(ep-1)/4*100}%"></i></div><span class="v">${nm(ep)}</span></div><p class="note">${IE_INFO.i} ${IE_INFO.e}</p>
-    ${gap.length?`<p class="note">${gap.join(', ')} tinggi di pernyataan tapi kalah di adu langsung. Bisa jadi itu kebiasaan atau kepekaan, bukan fungsi yang kamu andalkan.</p>`:''}
-    <details><summary>Skor mentah fungsi</summary><div class="scroll"><table><thead><tr><th>Fungsi</th><th class="n">Pernyataan</th><th class="n">Adu langsung</th><th class="n">Gabungan</th></tr></thead><tbody>${R.fn.map(x=>`<tr><td>${x.f}</td><td class="n">${nm(x.a)}</td><td class="n">${nm(x.b)}</td><td class="n">${nm(x.g)}</td></tr>`).join('')}</tbody></table></div></details></div></div></div></section>`;
+    h+=`<section class="band pan split"><div class="wrap"><div class="keep"><h2>Cognitive functions: ${R.fn[0].f} memimpin, ${R.fn[last].f} paling bawah</h2><p class="lead">Teori Jung tentang delapan cara pikiran mengambil informasi (Sensing, iNtuition) dan memutuskan (Thinking, Feeling), masing-masing ke dalam diri (i) atau ke luar (e). Anggap sebagai bahasa untuk mengenali kebiasaan berpikir, bukan ukuran ilmiah.</p>
+    <h3>Tim di kepalamu</h3><p class="xhint tm-swipe">Geser untuk berkenalan dengan anggota timmu →</p><div class="team">${team}</div></div><p class="xhint">Ketuk tiap fungsi di bawah untuk penjelasan lengkap.</p>
+    <div class="grid2 g-fn"><div>${R.fn.map((x,i)=>{const I=FI(x.f);return `${i?'<div class="keep">':'<div class="keep"><h3>Skor 8 fungsi</h3><p class="lead">Skor 1–5, gabungan pernyataan dan adu langsung.</p>'}<button type="button" class="frow xrow" aria-expanded="false"><b>${x.f}</b><div class="bar ${i?'':'hi'}"><i style="width:${(x.g-1)/4*100}%"></i></div><span class="v">${nm(x.g)}</span><span class="fn-n">${ikon(x.f)}${I.lengkap}</span></button><div class="xp fx" hidden><p><b>${x.f} · ${I.lengkap}.</b> ${I.arti}</p><p>Contoh: ${I.contoh}</p><p>${i<3?'Ini termasuk andalanmu. '+I.kuat:i>=last-1?'Ini jarang kamu pakai. '+I.lemah:I.kuat}</p></div></div>`}).join('')}</div><div>
+    ${theo?`<div class="keep"><h3>Urutan teori ${R.type} vs urutanmu</h3><table><thead><tr><th>Posisi</th><th>Teori ${R.type}</th><th>Hasilmu</th></tr></thead><tbody>${['Dominan','Auxiliary','Tertiary','Inferior'].map((p,i)=>`<tr><td>${p}</td><td>${theo[i]}</td><td><b>${R.fn[i].f}</b></td></tr>`).join('')}</tbody></table></div>`:''}
+    <div class="keep"><h3>Fungsi introvert vs ekstravert</h3><div class="frow"><b>i</b><div class="bar hi"><i style="width:${(ip-1)/4*100}%"></i></div><span class="v">${nm(ip)}</span></div><div class="frow"><b>e</b><div class="bar"><i style="width:${(ep-1)/4*100}%"></i></div><span class="v">${nm(ep)}</span></div><p class="note">${IE_INFO.i} ${IE_INFO.e}</p>
+    ${gap.length?`<p class="note">${gap.join(', ')} tinggi di pernyataan tapi kalah di adu langsung. Bisa jadi itu kebiasaan atau kepekaan, bukan fungsi yang kamu andalkan.</p>`:''}</div>
+    <details class="keep"><summary>Skor mentah fungsi</summary><div class="scroll"><table><thead><tr><th>Fungsi</th><th class="n">Pernyataan</th><th class="n">Adu langsung</th><th class="n">Gabungan</th></tr></thead><tbody>${R.fn.map(x=>`<tr><td>${x.f}</td><td class="n">${nm(x.a)}</td><td class="n">${nm(x.b)}</td><td class="n">${nm(x.g)}</td></tr>`).join('')}</tbody></table></div></details></div></div></div></section>`;
   }
   if(R.hasType){
     const mf=famOf(R.type),mx=Math.max(...R.fam.map(f=>f[1]));
@@ -1493,7 +1505,7 @@ function renderRes(keep){
   }
   if(R.b5){
     const fl=[];B5.forEach(d=>R.b5[d[0]].fs.forEach((v,i)=>fl.push([d[2][i][0],v])));fl.sort((a,b)=>b[1]-a[1]);
-    h+=`<section class="band pan"><div class="wrap"><h2>Big Five: tertinggi ${fl[0][0].toLowerCase()}, terendah ${fl[fl.length-1][0].toLowerCase()}</h2><p class="lead">Lima sifat dasar yang paling banyak diteliti dalam psikologi kepribadian, dan model dengan dukungan riset paling kuat di tes ini. Skor 1–5; tiap sifat terdiri dari enam facet.</p><p class="xhint">Ketuk tiap facet untuk artinya.</p><div class="b5">${B5.map(d=>{const x=R.b5[d[0]],I=B5_INFO[d[0]]||{arti:'',tinggi:'',rendah:''},L=lvlB5(x.dom);
+    h+=`<section class="band pan split b5band"><div class="wrap"><h2>Big Five: tertinggi ${fl[0][0].toLowerCase()}, terendah ${fl[fl.length-1][0].toLowerCase()}</h2><p class="lead">Lima sifat dasar yang paling banyak diteliti dalam psikologi kepribadian, dan model dengan dukungan riset paling kuat di tes ini. Skor 1–5; tiap sifat terdiri dari enam facet.</p><p class="xhint">Ketuk tiap facet untuk artinya.</p><div class="b5">${B5.map(d=>{const x=R.b5[d[0]],I=B5_INFO[d[0]]||{arti:'',tinggi:'',rendah:''},L=lvlB5(x.dom);
       return `<div class="b5card" style="background:var(--bg)"><h3><b class="b5n">${ikon(d[0])}${x.name}</b><span>${nm(x.dom)}</span></h3><p class="b5a">${I.arti}</p><p class="b5me">Skormu <b>${L}</b>. ${L==='tinggi'?I.tinggi:L==='rendah'?I.rendah:'Kamu di tengah: bisa ke dua arah, tergantung situasi.'}</p>${d[2].map((f,i)=>{const v=x.fs[i],fl=lvlB5(v);return `<button type="button" class="frow xrow" aria-expanded="false"><b>${f[0]}</b><div class="bar ${v>=4.5||v<=1.5?'hi':''}"><i style="width:${(v-1)/4*100}%"></i></div><span class="v">${nm(v)}</span></button><div class="xp" hidden><p>${((B5F_INFO[d[0]]||[])[i]||'')}.</p><p class="me">Skormu ${nm(v)}: <b>${fl}</b>.</p></div><p class="ol ol-b5 printonly">${((B5F_INFO[d[0]]||[])[i]||'')}</p>`}).join('')}</div>`}).join('')}</div>
     <p style="margin-top:14px">Paling menonjol: ${fl.slice(0,3).map(x=>`${x[0]} ${nm(x[1])}`).join(', ')}. Paling rendah: ${fl.slice(-3).reverse().map(x=>`${x[0]} ${nm(x[1])}`).join(', ')}.</p></div></section>`;
   }

@@ -1,5 +1,16 @@
 # Catatan rilis
 
+## Belum dirilis (branch `claude/epic-goldberg-0761qj`)
+### PDF Bagian 2 rapi di iPad/iPhone
+- Masukan pemilik (PDF dari iPad, 13 halaman): di "Angka di balik hasilmu" baris teks terbelah dua di batas halaman (mis. "Introverted Thinking"), kartu "Tim di kepalamu" dan Big Five terpotong, halaman terakhir putih separuh, isi menempel ke tepi.
+- Diuji dengan **WebKit sungguhan** (WebKitGTK 2.52, mesin layout yang sama dengan Safari) dengan area cetak iOS (A4, 495 x 707 pt): PDF yang sama persis dengan milik pemilik muncul lagi (13 halaman, potongan di tempat yang sama). Penyebab: WebKit tidak bisa memecah isi grid/flex di batas halaman, jadi bagian yang lebih tinggi dari satu halaman (Cognitive functions, Big Five) diiris begitu saja. `break-after:avoid` juga tidak dihormati WebKit.
+- Perbaikan (khusus WebKit saat mencetak, Chrome tidak berubah: tetap 13 halaman untuk ENTP, INFP, ISTJ): isi dibagi jadi blok `.keep` yang tidak terbelah (judul + tim, tiap fungsi + penjelasannya, tabel urutan, i/e, skor mentah); kolom skor fungsi ditumpuk; kartu Big Five jadi baris yang utuh dan Big Five mulai di halaman baru; "Seberapa bisa dipegang" jadi halaman penuh (tidak putih separuh); jarak tepi 8 mm. Hasil uji WebKit: 15 halaman, tidak ada teks atau kartu yang terbelah (ENTP, INFP, ISTJ).
+- Tetap tidak bisa diubah dari halaman: tepi kertas putih dan baris URL/nomor halaman dari iOS.
+
+### Peta 16 tipe di beranda (iPad/iPhone)
+- Efek hover sel hanya di perangkat yang punya hover. Di iPad, :hover "nyangkut" setelah diketuk, jadi satu sel (di screenshot pemilik: ISFJ) tampak lebih besar dan naik.
+- Draf pengganti peta: telur kaca berisi 16 karakter, `docs/desain/pratinjau-telur-beranda.html` (belum dipasang).
+
 ## 2026-11-28 (rilis keempat): soal diperjelas, PDF rapi di iPad/iPhone, URL kartu
 `?v=2026-11-28-1` untuk semua script (data.js berubah).
 - Masukan pembaca: beberapa soal ambigu (contoh: "…lawan bicaramu kenalan:", "kenalan" terbaca "berkenalan"). Semua 238 teks soal dibaca ulang; 103 perbaikan: label kurung di awal soal ("(Kenalan) Dia…") jadi kalimat utuh, rujukan kabur diperjelas, pertanyaan menyebut siapa yang menjawab, tanda baca kutipan dirapikan. Daftar lengkap sebelum → sesudah: `docs/audit-soal-2026-11-28.md`.

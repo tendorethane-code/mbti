@@ -109,6 +109,13 @@ Enam draf logo orisinal (SVG dibuat kode) di `logo/logo-draf.js`, pratinjau `log
 - **Dipilih pemilik: E Rasi Empat** (sudah dipasang (lihat `gambar/logo-terpasang.png`)).
 - A Peta 16 (16 kotak = 16 tipe, satu jadi bintang), B Kompas (4 arah = 4 sumbu), C Telur Nebula (telur yang menetas), D Pin Peta (penanda "kamu di sini"; mirip pin peta terkenal, tidak disarankan), E Rasi Empat (4 bintang = 4 huruf), F Si Roh (karakter netral).
 
+## Telur di beranda (`pratinjau-telur-beranda.html`, draf 3 Des 2026)
+Masukan ke pemilik: peta 16 tipe di beranda kurang menarik; usul diganti telur transparan berisi 16 tipe yang bergoyang. Tiga draf (gambar `gambar/telur-beranda-gelap.jpg`, `gambar/telur-beranda-terang.jpg`), semuanya telur kaca dengan nebula berputar dan arus bintang yang mengalir naik, ketuk = telur bergoyang:
+- A. Akuarium Bintang: 16 karakter Roh Peta berwarna melayang bebas, goyang sesuai gaya family.
+- B. Bayangan Misteri: karakter berupa siluet berpendar warna family + "Yang mana kamu?"; ketuk = mengintip warnanya sebentar. Karakter tetap jadi kejutan saat menetas.
+- C. Arus Bintang: dua pusaran (cincin 3D) berputar berlawanan arah, karakter terbawa arus lewat depan dan belakang.
+Belum dipasang; menunggu pilihan pemilik. Catatan untuk pemasangan: beranda sudah punya telur progres (`eggBox`) untuk yang sedang mengisi, jadi jangan sampai ada dua telur sekaligus; ukur performa di HP pemilik (16 SVG beranimasi).
+
 ## Arsip (`arsip/`)
 | File | Isi | Asal |
 |---|---|---|
