@@ -25,8 +25,10 @@
     const t = o.type, fits = o.fits.slice();
     if (fits[0].t !== t) { const i = fits.findIndex(f => f.t === t); if (i > 0) fits.unshift(fits.splice(i, 1)[0]); }
     const rank = {}; fits.forEach((f, i) => rank[f.t] = i);
-    const sil = {}; await Promise.all(MAP.map(async m => { sil[m] = await img(KARAKTER.sil(m, {eyes: true})); }));
-    const lit = await img(KARAKTER.sil(t, {lit: true})), chr = await img(svgURI(KARAKTER.svg(t)));
+    // SVG digambar dengan ukuran intrinsik 3x supaya tetap tajam di video 1080x1920.
+    const big = u => svgURI(decodeURIComponent(u.slice(u.indexOf(',') + 1)).replace('width="260" height="280"', 'width="780" height="840"'));
+    const sil = {}; await Promise.all(MAP.map(async m => { sil[m] = await img(big(KARAKTER.sil(m, {eyes: true}))); }));
+    const lit = await img(big(KARAKTER.sil(t, {lit: true}))), chr = await img(svgURI(KARAKTER.svg(t).replace('<svg ', '<svg width="800" height="880" ')));
     const P = TYPE_PAL[t] || ['#ffe08a', '#ffffff'];
     const kill = {}; KILL.forEach(([r, k]) => { if (fits[r]) kill[fits[r].t] = k; });
     const seed = [...t].reduce((a, c) => a * 31 + c.charCodeAt(0), 7), R = rng(seed);
@@ -45,7 +47,9 @@
   function text(x, s, X, Y, font, col, al = 'center', sp = 0) { x.font = font; x.fillStyle = col; x.textAlign = al; x.textBaseline = 'alphabetic'; if (sp && 'letterSpacing' in x) x.letterSpacing = sp + 'px'; x.fillText(s, X, Y); if ('letterSpacing' in x) x.letterSpacing = '0px'; }
 
   // Satu frame pada waktu t (detik).
+  // Skala keluaran (mis. 1,5 untuk 1080x1920) diatur pemanggil lewat setTransform; blur bayangan ikut skala itu.
   function frame(x, S, t) {
+    const k = x.getTransform ? x.getTransform().a : 1;
     const cx = W / 2, cy = H * .47, ts = W * .19, g = ts * 1.17;
     // latar: langit malam bertabur bintang + semburat warna tipe yang menguat di akhir
     const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0b0816'); bg.addColorStop(.55, '#151029'); bg.addColorStop(1, '#0a0713'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
@@ -103,7 +107,7 @@
         if (m === win && t >= 9.05) lit = 1;
         if (p.o <= .01) return;
         const sz = ts * p.s; x.save(); x.globalAlpha = p.o; x.translate(p.x, p.y); x.rotate(p.r * Math.PI / 180);
-        if (lit || warn) { x.shadowColor = lit ? 'rgba(255,214,120,.9)' : 'rgba(255,90,80,.85)'; x.shadowBlur = 26; }
+        if (lit || warn) { x.shadowColor = lit ? 'rgba(255,214,120,.9)' : 'rgba(255,90,80,.85)'; x.shadowBlur = 26 * k; }
         const winNow = m === win && t >= 9.3;
         if (winNow) { const lg = x.createLinearGradient(-sz / 2, -sz / 2, sz / 2, sz / 2); lg.addColorStop(0, S.P[0]); lg.addColorStop(1, S.P[1]); x.fillStyle = lg; } else x.fillStyle = 'rgba(255,255,255,.08)';
         rr(x, -sz / 2, -sz / 2, sz, sz, sz * .22); x.fill(); x.shadowBlur = 0;
@@ -132,11 +136,11 @@
     if (t >= 10.6) {
       const y0 = H * .64;
       [...S.t].forEach((L, i) => { const a = 10.6 + i * .28, q = seg(t, a, a + .3); if (q <= 0) return; const X = cx + (i - 1.5) * W * .21, s = lerp(2.6, 1, eOut(q));
-        x.save(); x.globalAlpha = cl(q * 1.6); x.translate(X, y0); x.scale(s, s); const lg = x.createLinearGradient(0, -110, 0, 0); lg.addColorStop(0, '#ffe9b0'); lg.addColorStop(1, S.P[0]); x.shadowColor = rgba(S.P[0], .7); x.shadowBlur = 24; text(x, L, 0, 0, F(800, 128), lg); x.restore();
+        x.save(); x.globalAlpha = cl(q * 1.6); x.translate(X, y0); x.scale(s, s); const lg = x.createLinearGradient(0, -110, 0, 0); lg.addColorStop(0, '#ffe9b0'); lg.addColorStop(1, S.P[0]); x.shadowColor = rgba(S.P[0], .7); x.shadowBlur = 24 * k; text(x, L, 0, 0, F(800, 128), lg); x.restore();
         const qw = seg(t, a + .2, a + .45); if (qw > 0) { x.globalAlpha = qw; text(x, S.words[i].toUpperCase(), X, y0 + 44, F(800, 19), '#ffe2a0', 'center', 2); x.globalAlpha = 1; } });
       const qp = seg(t, 11.9, 12.25);
       if (qp > 0) { x.globalAlpha = qp; const s = `${S.fam.toUpperCase()} · COCOK ${Math.round(S.fits[0].v)}%`; x.font = F(800, 26); const w = x.measureText(s).width + 64, y = y0 + 84;
-        const lg = x.createLinearGradient(cx - w / 2, 0, cx + w / 2, 0); lg.addColorStop(0, '#ffe9b0'); lg.addColorStop(.5, '#ffd27a'); lg.addColorStop(1, '#ffe9b0'); x.fillStyle = lg; x.shadowColor = 'rgba(255,210,122,.5)'; x.shadowBlur = 20; rr(x, cx - w / 2, y, w, 56, 28); x.fill(); x.shadowBlur = 0;
+        const lg = x.createLinearGradient(cx - w / 2, 0, cx + w / 2, 0); lg.addColorStop(0, '#ffe9b0'); lg.addColorStop(.5, '#ffd27a'); lg.addColorStop(1, '#ffe9b0'); x.fillStyle = lg; x.shadowColor = 'rgba(255,210,122,.5)'; x.shadowBlur = 20 * k; rr(x, cx - w / 2, y, w, 56, 28); x.fill(); x.shadowBlur = 0;
         text(x, s, cx, y + 38, F(800, 26), '#14101f', 'center', 2); text(x, `Hampir: ${S.fits[1].t} ${Math.round(S.fits[1].v)}%`, cx, y + 100, F(700, 24), '#d8d2ee'); x.globalAlpha = 1; }
     }
     if (flash > 0) { x.fillStyle = `rgba(255,248,230,${(flash * .85).toFixed(3)})`; x.fillRect(0, 0, W, H); }
@@ -152,37 +156,104 @@
       const len = Math.min(b - a, sg[1]); gn.gain.setValueAtTime(0, t0 + a); gn.gain.linearRampToValueAtTime(mf.g, t0 + a + .03);
       const end = t0 + a + len; gn.gain.setValueAtTime(mf.g, Math.max(t0 + a + .04, end - (k === 'anthem' ? .8 : .06))); gn.gain.linearRampToValueAtTime(0, end); src.start(t0 + a, sg[0], len + .05); });
   }
+  const fetchAB = async src => { try { const r = await fetch(src); return r.ok ? await r.arrayBuffer() : null; } catch (e) { return null; } };
+  const decode = (ctx, ab) => new Promise((res, rej) => { const p = ctx.decodeAudioData(ab.slice(0), res, rej); if (p && p.catch) p.catch(rej); });
 
-  // Format: MP4 (H.264) didahulukan karena itu yang diterima Instagram; WebM hanya cadangan.
+  // Kualitas penuh: 1080x1920 (ukuran asli Story), 30 fps, H.264 ±12 Mbps.
+  const OW = 1080, OH = 1920, SC = OW / W, VBR = 12000000;
+
+  // Jalur utama: WebCodecs. Tiap frame digambar lalu dikodekan satu per satu dengan cap waktu pasti, jadi hasilnya selalu mulus 30 fps
+  // (HP lambat hanya butuh waktu lebih lama, gambarnya tidak patah). Musik dicampur di luar waktu nyata (OfflineAudioContext), lalu AAC (atau Opus).
+  let muxP = null;
+  const loadMuxer = () => muxP || (muxP = window.Mp4Muxer ? Promise.resolve(true) : new Promise(res => { const s = document.createElement('script'); s.src = 'vendor/mp4-muxer.js?v=5.2.2'; s.onload = () => res(!!window.Mp4Muxer); s.onerror = () => { muxP = null; res(false); }; document.head.appendChild(s); }));
+  const wcBasic = () => typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined';
+  async function pickVideo() {
+    for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42e028', 'avc1.42003e']) { const c = {codec, width: OW, height: OH, bitrate: VBR, framerate: FPS, avc: {format: 'avc'}};
+      try { const r = await VideoEncoder.isConfigSupported(c); if (r && r.supported) return c; } catch (e) {} }
+    return null;
+  }
+  async function pickAudio() {
+    if (typeof AudioEncoder === 'undefined') return null;
+    for (const [codec, bitrate, mux] of [['mp4a.40.2', 192000, 'aac'], ['opus', 160000, 'opus']]) { const c = {codec, sampleRate: 48000, numberOfChannels: 2, bitrate};
+      try { const r = await AudioEncoder.isConfigSupported(c); if (r && r.supported) return {c, mux}; } catch (e) {} }
+    return null;
+  }
+  async function mixOffline(mf) {
+    const ab = await fetchAB(mf.src); if (!ab) return null;
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!OAC) return null;
+    const ctx = new OAC(2, Math.ceil((DUR + .2) * 48000), 48000); let buf; try { buf = await decode(ctx, ab); } catch (e) { return null; }
+    music(ctx, ctx.destination, buf, mf, 0); return await ctx.startRendering();
+  }
+  async function encodeWC(canvas, S, o) {
+    if (!wcBasic() || !(await loadMuxer())) return null;
+    const vc = await pickVideo(); if (!vc) return null;
+    const wantAudio = !!(o.sound && o.mus && o.mus.src);
+    const [ac, mixed] = wantAudio ? await Promise.all([pickAudio(), mixOffline(o.mus)]) : [null, null];
+    if (wantAudio && (!ac || !mixed)) return null; // tanpa encoder audio: pakai perekaman biasa supaya musiknya tetap ada
+    // Instagram paling aman dengan AAC: kalau di sini hanya ada Opus tapi perekaman biasa bisa AAC, pakai perekaman biasa.
+    if (wantAudio && ac.mux === 'opus' && /mp4a/.test(pickMime()) && HTMLCanvasElement.prototype.captureStream) return null;
+    const M = window.Mp4Muxer, muxer = new M.Muxer({target: new M.ArrayBufferTarget(), video: {codec: 'avc', width: OW, height: OH, frameRate: FPS},
+      audio: mixed ? {codec: ac.mux, numberOfChannels: 2, sampleRate: 48000} : undefined, fastStart: 'in-memory', firstTimestampBehavior: 'offset'});
+    let err = null;
+    const venc = new VideoEncoder({output: (c, m) => muxer.addVideoChunk(c, m), error: e => { err = e; }}); venc.configure(vc);
+    canvas.width = OW; canvas.height = OH; const x = canvas.getContext('2d'); x.setTransform(SC, 0, 0, SC, 0, 0);
+    const N = Math.round(DUR * FPS);
+    for (let i = 0; i < N; i++) {
+      if (err) throw err; if (o.signal && o.signal.stop) { try { venc.close(); } catch (e) {} return null; }
+      frame(x, S, i / FPS);
+      const vf = new VideoFrame(canvas, {timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS)}); venc.encode(vf, {keyFrame: i % (FPS * 2) === 0}); vf.close();
+      if (o.onProgress) o.onProgress((i + 1) / N, 'wc');
+      while (venc.encodeQueueSize > 3) await new Promise(r => setTimeout(r, 4));
+      if (i % 2 === 0) await new Promise(r => setTimeout(r, 0)); // beri waktu pratinjau tampil
+    }
+    await venc.flush(); venc.close(); if (err) throw err;
+    if (mixed) {
+      const aenc = new AudioEncoder({output: (c, m) => muxer.addAudioChunk(c, m), error: e => { err = e; }}); aenc.configure(ac.c);
+      const L = mixed.getChannelData(0), Rr = mixed.getChannelData(1), total = Math.min(mixed.length, Math.round(DUR * 48000)), step = 4800;
+      for (let p = 0; p < total; p += step) { const n = Math.min(step, total - p), d = new Float32Array(n * 2); d.set(L.subarray(p, p + n), 0); d.set(Rr.subarray(p, p + n), n);
+        const a = new AudioData({format: 'f32-planar', sampleRate: 48000, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(p / 48000 * 1e6), data: d}); aenc.encode(a); a.close(); }
+      await aenc.flush(); aenc.close(); if (err) throw err;
+    }
+    muxer.finalize();
+    return new File([muxer.target.buffer], `peta-kepribadian-${S.t.toLowerCase()}.mp4`, {type: 'video/mp4'});
+  }
+
+  // Cadangan: rekam canvas secara langsung (MediaRecorder), juga 1080x1920. MP4 (H.264) didahulukan karena itu yang diterima Instagram; WebM terakhir.
   const pickMime = () => { if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return '';
     return ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,opus', 'video/mp4;codecs=avc1,opus', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) || ''; };
-  const supported = () => !!(pickMime() && HTMLCanvasElement.prototype.captureStream);
-
-  // Rekam video. Dipanggil langsung dari ketukan (izin suara browser). canvas = pratinjau yang terlihat selama merekam.
-  // o: {type, fits, name, site, mus:{src,g,seg}, ac (AudioContext yang dibuat saat ketukan), onTime(t), signal:{stop}}
-  async function record(canvas, o) {
+  const supported = () => wcBasic() || !!(pickMime() && HTMLCanvasElement.prototype.captureStream);
+  async function recordMR(canvas, S, o) {
     const mime = pickMime(); if (!mime || !canvas.captureStream) throw new Error('unsupported');
-    canvas.width = W; canvas.height = H; const x = canvas.getContext('2d');
-    x.fillStyle = '#0b0816'; x.fillRect(0, 0, W, H);
-    const ac = o.ac;
-    const [S, buf] = await Promise.all([prepare(o), (async () => { if (!ac || !o.mus || !o.mus.src) return null; try { const r = await fetch(o.mus.src); const ab = await r.arrayBuffer(); return await new Promise((res, rej) => { const p = ac.decodeAudioData(ab, res, rej); if (p && p.catch) p.catch(rej); }); } catch (e) { return null; } })()]);
-    if (document.fonts && document.fonts.load) { try { await Promise.race([Promise.all([document.fonts.load(F(800, 30)), document.fonts.load(F(700, 20))]), new Promise(r => setTimeout(r, 2500))]); } catch (e) {} }
+    canvas.width = OW; canvas.height = OH; const x = canvas.getContext('2d'); x.setTransform(SC, 0, 0, SC, 0, 0);
+    const ac = o.ac; let buf = null;
+    if (ac && o.sound && o.mus && o.mus.src) { const ab = await fetchAB(o.mus.src); if (ab) try { buf = await decode(ac, ab); } catch (e) { buf = null; } }
     frame(x, S, 0);
     const vs = canvas.captureStream(FPS), tracks = vs.getVideoTracks().slice();
     // Audio hanya kalau AudioContext benar-benar berjalan (tanpa ketukan, browser bisa menahannya; jangan sampai rekaman menunggu selamanya).
     let dest = null; if (ac && buf) { try { if (ac.state !== 'running') await Promise.race([ac.resume(), new Promise(r => setTimeout(r, 600))]); if (ac.state === 'running') { dest = ac.createMediaStreamDestination(); tracks.push(...dest.stream.getAudioTracks()); } } catch (e) { dest = null; } }
-    const rec = new MediaRecorder(new MediaStream(tracks), {mimeType: mime, videoBitsPerSecond: 5000000, audioBitsPerSecond: 128000});
+    const rec = new MediaRecorder(new MediaStream(tracks), {mimeType: mime, videoBitsPerSecond: VBR, audioBitsPerSecond: 192000});
     const chunks = []; rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
     const done = new Promise((res, rej) => { rec.onstop = () => res(); rec.onerror = e => rej(e.error || e); });
     rec.start(500);
     // jam: jam audio kalau ada (musik dan gambar selalu sejalan), selain itu jam halaman
     const clock = dest ? () => ac.currentTime : () => performance.now() / 1000, t0 = clock() + .25;
     if (dest) music(ac, dest, buf, o.mus, t0);
-    await new Promise(res => { const step = () => { if (o.signal && o.signal.stop) return res(); const t = clock() - t0; frame(x, S, cl(t, 0, DUR)); if (o.onTime) o.onTime(cl(t, 0, DUR)); if (t >= DUR + .15) return res(); requestAnimationFrame(step); }; requestAnimationFrame(step); });
+    await new Promise(res => { const step = () => { if (o.signal && o.signal.stop) return res(); const t = clock() - t0; frame(x, S, cl(t, 0, DUR)); if (o.onProgress) o.onProgress(cl(t / DUR), 'mr'); if (t >= DUR + .15) return res(); requestAnimationFrame(step); }; requestAnimationFrame(step); });
     rec.stop(); await done; vs.getTracks().forEach(tr => tr.stop());
     if (o.signal && o.signal.stop) return null;
     const type = mime.split(';')[0];
     return new File(chunks, `peta-kepribadian-${S.t.toLowerCase()}.${type === 'video/mp4' ? 'mp4' : 'webm'}`, {type});
   }
-  G.REVEAL_VIDEO = {W, H, DUR, frame, prepare, record, supported, pickMime};
+
+  // Buat video. o: {type, fits, name, site, mus:{src,g,seg}, sound, ac (AudioContext dari ketukan, untuk cadangan), onProgress(0..1, 'wc'|'mr'), signal:{stop}}
+  async function record(canvas, o) {
+    canvas.width = OW; canvas.height = OH; { const x = canvas.getContext('2d'); x.fillStyle = '#0b0816'; x.fillRect(0, 0, OW, OH); }
+    const S = await prepare(o);
+    if (document.fonts && document.fonts.load) { try { await Promise.race([Promise.all([document.fonts.load(F(800, 30)), document.fonts.load(F(700, 20))]), new Promise(r => setTimeout(r, 2500))]); } catch (e) {} }
+    let f = null;
+    if (!o.forceMR) { try { f = await encodeWC(canvas, S, o); } catch (e) { f = null; } }
+    if (o.signal && o.signal.stop) return null;
+    return f || recordMR(canvas, S, o);
+  }
+  G.REVEAL_VIDEO = {W, H, OW, OH, DUR, frame, prepare, record, supported, pickMime};
 })(window);
