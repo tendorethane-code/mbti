@@ -530,7 +530,7 @@ body.vid-open>:not(#vidBox){visibility:hidden}body.vid-open>:not(#vidBox) *{anim
 .ung-st .u-flash{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(60% 45% at 50% 38%,#fff 0%,#fff3d0 40%,rgba(255,240,200,0) 100%)}
 .ung-st .u-ring{position:absolute;aspect-ratio:1;border-radius:50%;border:3px solid #ffe2a0;box-shadow:0 0 24px #ffd77a,inset 0 0 18px #ffd77a;opacity:0;pointer-events:none}
 .ung-st .u-egg{position:absolute;left:50%;top:42%;width:50%;transform:translate(-50%,-50%)}
-.ung-st .u-tile{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:22%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);font-weight:800;letter-spacing:.02em;color:#d9d4ee;opacity:0;will-change:transform,opacity}
+.ung-st .u-tile{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:22%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);font-weight:800;letter-spacing:.02em;color:#d9d4ee;opacity:0}
 .ung-st .u-gl,.ung-st .u-wr{position:absolute;border-radius:24%;opacity:0;transition:opacity .07s}
 .ung-st .u-gl{inset:-5px;border:2px solid #ffe2a0;box-shadow:0 0 22px 4px rgba(255,214,120,.75),inset 0 0 14px rgba(255,214,120,.5)}
 .ung-st .u-wr{inset:-4px;border:2px solid #ff7a6b;box-shadow:0 0 18px 3px rgba(255,90,80,.6),inset 0 0 12px rgba(255,90,80,.35)}
@@ -1312,7 +1312,10 @@ function ungkap(t,fits,onEnd){
   const snd=$('ungSnd'),sndUi=()=>{snd.setAttribute('aria-pressed',String(sfx.on));snd.setAttribute('aria-label',sfx.on?'Matikan suara':'Nyalakan suara');snd.classList.toggle('off',!sfx.on)};sndUi();snd.onclick=e=>{e.stopPropagation();sfx.set(!sfx.on);sndUi()};
   const ok=()=>my===ungRun&&!skipped&&!box.hidden,q=s=>st.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
   const tf=p=>`translate(${p.x-ts/2}px,${p.y-ts/2}px) scale(${p.s}) rotate(${p.r||0}deg)`;
-  const go=(x,to,dur,o={})=>{const a={...x.p};Object.assign(x.p,to);return x.el.animate([{transform:tf(a),opacity:a.o},{transform:tf(x.p),opacity:x.p.o}],{duration:dur,delay:o.delay||0,easing:o.ease||'cubic-bezier(.3,.7,.2,1)',fill:'both'})};
+  // Posisi akhir tiap gerak ditulis ke gaya dan animasinya dilepas: di WebKit (iPad/iPhone) lapisan yang terus "beranimasi" dari skala 0,15
+  // digambar sekali di skala kecil lalu diperbesar, jadi kotaknya buram. Tanpa animasi yang menggantung, WebKit menggambar ulang setajam layar.
+  const go=(x,to,dur,o={})=>{const a={...x.p};Object.assign(x.p,to);const p={...x.p},an=x.el.animate([{transform:tf(a),opacity:a.o},{transform:tf(p),opacity:p.o}],{duration:dur,delay:o.delay||0,easing:o.ease||'cubic-bezier(.3,.7,.2,1)',fill:'both'});
+    x.an&&x.an!==an&&x.an.playState==='finished'&&x.an.cancel();x.an=an;an.finished.then(()=>{if(x.an!==an||!x.el.isConnected)return;x.el.style.transform=tf(p);x.el.style.opacity=p.o;an.cancel()}).catch(()=>{});return an};
   const fade=(el,a,b,dur)=>el.animate([{opacity:a},{opacity:b}],{duration:dur,fill:'both',easing:'ease-out'});
   const dust=(x,y,n,tx,ty,dur)=>{const fx=q('.u-fx');if(lite)n=Math.ceil(n/2);for(let i=0;i<n;i++){const d=document.createElement('i');fx.appendChild(d);const a=Math.random()*6.28,r=8+Math.random()*ts*.5;
     d.animate([{transform:`translate(${x+Math.cos(a)*r}px,${y+Math.sin(a)*r}px)`,opacity:1},{transform:`translate(${tx+(Math.random()-.5)*20}px,${ty+(Math.random()-.5)*20}px) scale(.3)`,opacity:0}],{duration:dur*(.7+Math.random()*.5),easing:'cubic-bezier(.5,0,.6,1)',fill:'both'}).onfinish=()=>d.remove()}};
@@ -1575,21 +1578,26 @@ window.addEventListener('hashchange',()=>{if(!openShared()&&view)renderHome()});
 const canShareFile=f=>{try{return !!(navigator.canShare&&navigator.share&&navigator.canShare({files:[f]}))}catch(e){return false}};
 async function shareFile(file,title){if(!canShareFile(file))return 'none';try{await navigator.share({files:[file],title});return 'ok'}catch(e){return e&&e.name==='AbortError'?'cancel':e&&e.name==='NotAllowedError'?'again':'fail'}}
 const vid={sig:null,file:null,url:'',back:null};
+// iPhone/iPad (termasuk iPad yang mengaku Mac): Instagram menaruh media dari menu bagikan sebagai stiker kecil di atas latar warna; itu perilaku Instagram.
+const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const IG_IOS_TIP='Di iPhone/iPad, Instagram menaruh kiriman dari menu bagikan sebagai stiker kecil. Supaya langsung penuh satu layar: di menu bagikan pilih Simpan Video (atau Simpan Gambar), lalu buka Instagram, Story, dan pilih dari galeri. Bisa juga cubit dengan dua jari untuk memperbesar.';
 function vidClose(){const b=$('vidBox');if(b.hidden)return;if(vid.sig)vid.sig.stop=true;const v=$('vidV');try{v.pause()}catch(e){}v.removeAttribute('src');try{v.load()}catch(e){}if(vid.url)URL.revokeObjectURL(vid.url);vid.url='';vid.file=null;b.hidden=true;document.body.classList.remove('vid-open');if(!document.querySelector('.sheet.open')&&$('ungkap').hidden)document.body.classList.remove('noscroll');if(vid.back&&vid.back.isConnected&&vid.back.focus)vid.back.focus({preventScroll:true});vid.back=null}
 // o: {type, fits, name}. Dipanggil langsung dari ketukan (izin suara browser).
 function openVid(o){vid.back=document.activeElement;const b=$('vidBox'),cv=$('vidCv'),v=$('vidV'),msg=$('vidMsg'),bar=$('vidBar'),sh=$('vidShare'),sv=$('vidSave'),tip=$('vidTip');
   b.hidden=false;document.body.classList.add('noscroll','vid-open');cv.hidden=false;v.hidden=true;sh.hidden=sv.hidden=tip.hidden=true;$('vidDiag').hidden=true;bar.style.width='0';$('vidX').focus({preventScroll:true});
   if(!(window.REVEAL_VIDEO&&REVEAL_VIDEO.supported())){msg.textContent='Browser ini belum bisa membuat video. Coba Chrome atau Safari versi terbaru, atau rekam layar saat momen terungkap.';return}
-  sfx.stop();let ac=null;try{const A=window.AudioContext||window.webkitAudioContext;if(A&&sfx.on){ac=new A();if(ac.resume)ac.resume().catch(()=>{})}}catch(e){ac=null}
+  sfx.stop();let ac=null;try{const A=window.AudioContext||window.webkitAudioContext;if(A&&sfx.on){ac=new A();if(ac.resume)ac.resume().catch(()=>{});
+    // iOS: mesin suara baru benar-benar jalan kalau ada bunyi yang dimulai langsung dari ketukan (bunyi hening sesaat)
+    const b=ac.createBufferSource();b.buffer=ac.createBuffer(1,1,22050);b.connect(ac.destination);b.start(0)}}catch(e){ac=null}
   msg.textContent='Menyiapkan…';const sig=vid.sig={stop:false},D=REVEAL_VIDEO.DUR,log=[];
   const diag=()=>{const d=$('vidDiag');d.textContent='Teknis: '+log.join(' · ');d.hidden=!log.length};
   REVEAL_VIDEO.record(cv,{...o,site:siteName(),mus:sfx.musFile,sound:sfx.on,ac,signal:sig,log,
     // 'wc': disusun frame demi frame (selalu mulus, kecepatan tergantung HP); 'mr': direkam langsung selama 15 detik
     onProgress:(k,m)=>{bar.style.width=(k*100).toFixed(1)+'%';msg.textContent=m==='wc'?`Membuat video kualitas penuh (1080×1920)… ${Math.round(k*100)}%. Biarkan layar ini tetap terbuka.`:`Merekam… ${Math.min(Math.ceil(k*D),Math.round(D))} dari ${Math.round(D)} detik. Biarkan layar ini tetap terbuka.`}})
-  .then(f=>{if(!f||sig.stop)return;log.push(`${f.type} ${(f.size/1048576).toFixed(1)} MB`);if(devOn())diag();vid.file=f;vid.url=URL.createObjectURL(f);v.src=vid.url;v.hidden=false;cv.hidden=true;v.muted=true;v.play().catch(()=>{});
+  .then(f=>{if(!f||sig.stop)return;log.push(`${f.type} ${(f.size/1048576).toFixed(1)} MB`);diag();vid.file=f;vid.url=URL.createObjectURL(f);v.src=vid.url;v.hidden=false;cv.hidden=true;v.muted=true;v.play().catch(()=>{});
     const mp4=f.type==='video/mp4',share=canShareFile(f);sh.hidden=!share;sv.hidden=false;sv.textContent=share?'Simpan video':'Unduh video';
     msg.textContent=share?'Videonya siap. Ketuk Bagikan, pilih Instagram, lalu Story.':'Videonya siap. Unduh, lalu unggah ke Story dari galeri.';
-    tip.hidden=false;tip.textContent=(mp4?'':'Format WebM: beberapa aplikasi (termasuk Instagram) mungkin tidak menerimanya. Kalau gagal, coba buat videonya dari Safari atau Chrome terbaru. ')+'Kalau Instagram tidak muncul di menu bagikan, simpan videonya dulu, lalu unggah dari galeri lewat Instagram.'})
+    tip.hidden=false;tip.textContent=(mp4?'':'Format WebM: beberapa aplikasi (termasuk Instagram) mungkin tidak menerimanya. Kalau gagal, coba buat videonya dari Safari atau Chrome terbaru. ')+(isIOS()?IG_IOS_TIP:'Kalau Instagram tidak muncul di menu bagikan, simpan videonya dulu, lalu unggah dari galeri lewat Instagram.')})
   .catch(e=>{if(sig.stop)return;log.push('gagal: '+((e&&(e.name||'')+' '+(e.message||''))||e));diag();msg.textContent='Gagal membuat video di browser ini. Kirim screenshot keterangan teknis di bawah supaya bisa diperbaiki, atau rekam layar saat momen terungkap.'})
   .finally(()=>{if(ac)try{ac.close().catch(()=>{})}catch(e){}})}
 $('vidX').addEventListener('click',vidClose);
@@ -1819,7 +1827,7 @@ function renderRes(keep){
         const bl=await new Promise(r=>c.toBlob(r,'image/png'));if(!bl){$('copyMsg').textContent='Gagal membuat kartu di browser ini.';return}ready=new File([bl],`peta-kepribadian${slug?'-'+slug:''}.png`,{type:'image/png'})}
       const r=await shareFile(ready,'Peta Kepribadian');
       if(r==='again'){b.textContent='Ketuk lagi untuk membagikan';$('copyMsg').textContent='Kartunya siap. Ketuk tombolnya sekali lagi.';return}
-      b.textContent='Bagikan kartu ke Story';ready=null;$('copyMsg').textContent=r==='ok'?'Terkirim. Di Instagram, pilih Story.':r==='cancel'?'':'Tidak bisa membuka menu bagikan. Pakai Unduh kartu.'})}
+      b.textContent='Bagikan kartu ke Story';ready=null;$('copyMsg').textContent=r==='ok'?(isIOS()?'Terkirim. '+IG_IOS_TIP:'Terkirim. Di Instagram, pilih Story.'):r==='cancel'?'':'Tidak bisa membuka menu bagikan. Pakai Unduh kartu.'})}
   {const b=$('vidMake');if(b)b.addEventListener('click',()=>openVid({type:R.type,fits:R.fits,name}))}
 }
 // ---------- Motif sampul PDF: satu motif khas per tipe, memakai "bahasa" family-nya ----------

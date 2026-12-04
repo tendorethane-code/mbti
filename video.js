@@ -192,8 +192,8 @@
     const [ac, mixed] = wantAudio ? await Promise.all([pickAudio(), mixOffline(o.mus)]) : [null, null];
     if (wantAudio && (!ac || !mixed)) { L(o, 'WebCodecs: ' + (!ac ? 'encoder audio tidak ada' : 'musik gagal dimuat')); return null; } // tanpa encoder audio: pakai perekaman biasa supaya musiknya tetap ada
     // Instagram paling aman dengan AAC: kalau di sini hanya ada Opus tapi perekaman biasa bisa AAC, pakai perekaman biasa.
-    if (wantAudio && ac.mux === 'opus' && /mp4a/.test(pickMime()) && HTMLCanvasElement.prototype.captureStream) { L(o, 'WebCodecs hanya Opus, pakai rekaman AAC'); return null; }
-    L(o, `WebCodecs ${vc.codec}${mixed ? ' + ' + ac.c.codec : ''}`);
+    if (wantAudio && ac.mux === 'opus' && (/mp4a/.test(pickMime()) || /iPad|iPhone|Macintosh/.test(navigator.userAgent)) && window.MediaRecorder && HTMLCanvasElement.prototype.captureStream) { L(o, 'WebCodecs hanya Opus, pakai rekaman (AAC)'); return null; }
+    L(o, `WebCodecs ${vc.codec}${mixed ? ' + ' + ac.c.codec : ' tanpa suara' + (o.sound ? '' : ' (suara dimatikan di aplikasi)')}`);
     const M = window.Mp4Muxer, muxer = new M.Muxer({target: new M.ArrayBufferTarget(), video: {codec: 'avc', width: OW, height: OH, frameRate: FPS},
       audio: mixed ? {codec: ac.mux, numberOfChannels: 2, sampleRate: 48000} : undefined, fastStart: 'in-memory', firstTimestampBehavior: 'offset'});
     let err = null;
@@ -233,6 +233,7 @@
     const vs = canvas.captureStream(FPS), tracks = vs.getVideoTracks().slice();
     // Audio hanya kalau AudioContext benar-benar berjalan (tanpa ketukan, browser bisa menahannya; jangan sampai rekaman menunggu selamanya).
     let dest = null; if (ac && buf) { try { if (ac.state !== 'running') await Promise.race([ac.resume(), new Promise(r => setTimeout(r, 600))]); if (ac.state === 'running') { dest = ac.createMediaStreamDestination(); tracks.push(...dest.stream.getAudioTracks()); } } catch (e) { dest = null; } }
+    L(o, !o.sound ? 'tanpa suara: suara dimatikan di aplikasi' : !ac ? 'tanpa suara: mesin suara tidak tersedia' : !buf ? 'tanpa suara: musik gagal dimuat' : !dest ? 'tanpa suara: mesin suara ' + ac.state : 'dengan suara');
     const rec = new MediaRecorder(new MediaStream(tracks), {mimeType: mime, videoBitsPerSecond: VBR, audioBitsPerSecond: 192000});
     const chunks = []; rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
     const done = new Promise((res, rej) => { rec.onstop = () => res(); rec.onerror = e => rej(e.error || e); });
