@@ -392,5 +392,27 @@
       CRACK.slice(0, k).map(d => `<path d="${d}" fill="none" stroke="#fff6d6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`).join('') +
       `<path d="${EGG}" fill="none" stroke="#cfc6ff" stroke-width="6" opacity=".7"/><ellipse cx="74" cy="80" rx="9" ry="17" fill="#fff" opacity=".3" transform="rotate(-25 74 80)"/></svg>`;
   };
-  G.KARAKTER = {svg: charSVG, egg: eggSVG, fam, sil: silURI, eyes: eyesOf, nestMini, NEST_COL};
+  // Siluet yang digambar sendiri di kanvas pada resolusi penuh (tampilan sama dengan silURI, tanpa filter SVG):
+  // WebKit (iPad/iPhone) menggambar filter blur di dalam gambar SVG dengan resolusi rendah, jadi siluet tampak buram di sana.
+  // w = lebar piksel; hasil kanvas w x (w*280/260), koordinat viewBox -30 -30 260 280 seperti silURI. Disimpan per kunci.
+  const charImgs = {}, silCvs = {};
+  const charImg = t => charImgs[t] || (charImgs[t] = new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null);
+    i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(charSVG(t).replace(/^<svg /, '<svg width="1000" height="1100" ').replace(/(<svg[^>]*>)/, '$1<style>.shadow{display:none}</style>')); }));
+  const silCanvas = (t, o = {}, w = 520) => { w = Math.max(16, Math.round(w)); const key = t + (o.eyes ? 'e' : '') + (o.lit ? 'l' : '') + w;
+    return silCvs[key] || (silCvs[key] = charImg(t).then(im => {
+      const h = Math.round(w * 280 / 260), k = w / 260, mk = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+      const A = mk(), a = A.getContext('2d'); if (im) a.drawImage(im, 30 * k, 30 * k, 200 * k, 220 * k); if (o.lit) return A;
+      const c = NEST_COL[fam(t)], rim = lighten(c, .55);
+      const B = mk(), b = B.getContext('2d'); b.drawImage(A, 0, 0); b.globalCompositeOperation = 'source-in'; b.fillStyle = SIL_INK; b.fillRect(0, 0, w, h);
+      const O = mk(), x = O.getContext('2d');
+      // aura (feGaussianBlur 7, warna family 90%): bayangan buram dari bentuk hitam, bentuknya sendiri digambar di luar kanvas
+      x.save(); x.globalAlpha = .9; x.shadowColor = c; x.shadowBlur = 14 * k; x.shadowOffsetX = w * 3; x.drawImage(B, -w * 3, 0); x.restore();
+      x.drawImage(B, 0, 0);
+      // cahaya pinggir dari kiri atas: bentuk dikurangi bentuk yang digeser 3,2 ke kanan bawah, diwarnai terang dan sedikit diburamkan
+      const E = mk(), e = E.getContext('2d'); e.drawImage(B, 0, 0); e.globalCompositeOperation = 'destination-out'; e.drawImage(B, 3.2 * k, 3.2 * k); e.globalCompositeOperation = 'source-in'; e.fillStyle = rim; e.fillRect(0, 0, w, h);
+      x.save(); x.shadowColor = rim; x.shadowBlur = 1.4 * k; x.drawImage(E, 0, 0); x.restore();
+      if (o.eyes) { x.save(); x.fillStyle = '#fff1c4'; x.shadowColor = '#fff1c4'; x.shadowBlur = 4.8 * k;
+        eyesOf(t).forEach(([ex, ey, rx, ry]) => { x.beginPath(); x.ellipse((ex + 30) * k, (ey + ry * .2 + 30) * k, rx * k, ry * .62 * k, 0, 0, Math.PI * 2); x.fill(); }); x.restore(); }
+      return O; })); };
+  G.KARAKTER = {svg: charSVG, egg: eggSVG, fam, sil: silURI, silCanvas, eyes: eyesOf, nestMini, NEST_COL};
 })(typeof window !== 'undefined' ? window : globalThis);

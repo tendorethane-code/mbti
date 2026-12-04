@@ -15,6 +15,12 @@
 - **Bagikan kartu ke Story**: kartu PNG bisa langsung dibagikan lewat menu bagikan HP (muncul hanya kalau browser mendukung berbagi file). Kalau browser menolak karena ketukan sudah kedaluwarsa, tombol meminta ketuk sekali lagi.
 - Batasan web: tidak bisa membuka editor Story Instagram langsung; jalurnya menu bagikan HP. Belum diuji di iPhone/Android asli (server: Chromium, hasil MP4 H.264 + Opus; Chrome/Safari asli biasanya memakai AAC).
 
+### iPad/iPhone putaran kedua: siluet tanpa filter SVG, audio AAC lebih kuat
+- Masukan pemilik dari iPad: masih buram, masih tanpa suara. Keterangan teknis di iPad: `WebCodecs avc1.640028 + mp4a.40.2` (AAC sudah dibuat dan masuk file).
+- **Siluet digambar sendiri di kanvas** (`KARAKTER.silCanvas`): bentuk hitam, aura warna family, cahaya pinggir, dan mata digambar dengan operasi kanvas biasa pada resolusi penuh, tanpa filter SVG (WebKit menggambar filter blur di dalam gambar SVG dengan resolusi rendah). Dipakai di telur kanvas, kotak momen terungkap (kini kanvas, disiapkan sejak telur menetas tampil), dan video. Dibandingkan berdampingan dengan versi filter SVG: sama.
+- **Audio AAC**: data audio dikirim interleaved (`f32`), encoder diminta keluaran AAC mentah, header ADTS dibuang kalau ada, dan konfigurasi dekoder tanpa deskripsi tidak lagi menimpa konfigurasi AAC yang ditebak mp4-muxer (dugaan penyebab video tanpa suara di iPad). Baris teknis kini menyebut puncak audio dan jumlah potongan. Pratinjau di dialog tetap tanpa suara (aturan putar otomatis browser), dan kini ada keterangannya.
+- `?v=2026-12-04-1` untuk semua script.
+
 ### iPad/iPhone: momen terungkap tajam, suara video, Story Instagram
 - Masukan pemilik dari iPad (Android aman): kotak momen terungkap buram, video Story tanpa suara, dan di Instagram gambar/video tampil kecil.
 - **Buram**: di WebKit, lapisan yang animasinya "menggantung" (WAAPI `fill: both`) dari skala 0,15 digambar sekali di skala kecil lalu diperbesar. Kini setiap gerak kotak menulis posisi akhirnya ke gaya lalu animasinya dilepas, dan `will-change` di kotak dihapus, jadi WebKit menggambar ulang setajam layar. Dicek di Chromium: 16/16 kotak tanpa animasi menggantung. Belum dicek di iPad.

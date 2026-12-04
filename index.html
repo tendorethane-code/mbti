@@ -536,7 +536,7 @@ body.vid-open>:not(#vidBox){visibility:hidden}body.vid-open>:not(#vidBox) *{anim
 .ung-st .u-wr{inset:-4px;border:2px solid #ff7a6b;box-shadow:0 0 18px 3px rgba(255,90,80,.6),inset 0 0 12px rgba(255,90,80,.35)}
 .ung-st .u-tile.lit .u-gl,.ung-st .u-tile.warn .u-wr{opacity:1}.ung-st .u-tile.lit{color:#fff}.ung-st .u-tile.warn{color:#ffd6cf}
 .ung-st .u-tile.out{color:#6f6a86;border-color:rgba(255,255,255,.06)}
-.ung-st .u-si{width:74%;height:auto;margin:-10% 0 -6%;pointer-events:none}.ung-st .u-tc{position:relative;line-height:1}.ung-st .u-tile.out .u-si{opacity:.35}
+.ung-st .u-si{display:block;width:74%;height:auto;margin:-10% 0 -6%;pointer-events:none}.ung-st .u-tc{position:relative;line-height:1}.ung-st .u-tile.out .u-si{opacity:.35}
 .ung-st .u-tile.win{background:linear-gradient(135deg,var(--p0),var(--p1));color:#14101f;border-color:transparent}
 .ung-st .u-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .ung-st .u-fx i{position:absolute;left:0;top:0;width:5px;height:5px;border-radius:50%;background:#ffe9b0;box-shadow:0 0 6px #ffd77a}
@@ -808,13 +808,13 @@ try{var t=localStorage.getItem("tesKepribadian.theme");if(t==="light"||t==="dark
 
 <footer class="band"><div class="wrap">Peta Kepribadian bukan tes MBTI® resmi dan belum divalidasi secara ilmiah. MBTI adalah merek dagang The Myers-Briggs Company. Jawabanmu hanya tersimpan di browser ini dan tidak dikirim ke server mana pun.</div></footer>
 
-<script src="data.js?v=2026-12-03-1"></script>
-<script src="legacy.js?v=2026-12-03-1"></script>
-<script src="core.js?v=2026-12-03-1"></script>
-<script src="karakter.js?v=2026-12-03-1"></script>
-<script src="telur-kanvas.js?v=2026-12-03-1"></script>
-<script src="penjelasan.js?v=2026-12-03-1"></script>
-<script src="video.js?v=2026-12-03-1"></script>
+<script src="data.js?v=2026-12-04-1"></script>
+<script src="legacy.js?v=2026-12-04-1"></script>
+<script src="core.js?v=2026-12-04-1"></script>
+<script src="karakter.js?v=2026-12-04-1"></script>
+<script src="telur-kanvas.js?v=2026-12-04-1"></script>
+<script src="penjelasan.js?v=2026-12-04-1"></script>
+<script src="video.js?v=2026-12-04-1"></script>
 <script>
 {
 const KEY='tesKepribadian.v1';
@@ -1107,7 +1107,7 @@ function nestLive(n,o={}){if(!n||n.dataset.on)return n&&n._api;n.dataset.on='1';
 const playHatch=(wrap,t,done,fits)=>{if(!wrap)return;let n=0;tapDiag.start();document.body.classList.add('ung-tap');setTimeout(()=>{if(!wrap.isConnected||wrap.querySelector('.hatch.open'))document.body.classList.remove('ung-tap')},60000);const P=TYPE_PAL[t]||['#ffe08a','#ffffff'];
   const lab=()=>`Ketuk telur untuk menetaskan, ${HATCH_TAPS-n} ketukan lagi`;
   wrap.innerHTML=`<div class="hatch tap" role="button" tabindex="0" aria-label="${lab()}">${nestHTML({live:true,p:1,k:4,cls:'ready'})}<div class="hc">${KARAKTER.svg(t)}</div></div><p class="hatch-cap" aria-live="polite">${HATCH_CAP[0]}</p>`;
-  const h=wrap.querySelector('.hatch'),cap=wrap.querySelector('.hatch-cap'),nest=h.querySelector('.nest'),api=nestLive(nest,{tap:false});sfx.warm();
+  const h=wrap.querySelector('.hatch'),cap=wrap.querySelector('.hatch-cap'),nest=h.querySelector('.nest'),api=nestLive(nest,{tap:false});sfx.warm();ungWarm(t);
   // Tiap ketukan: retakan bertambah (telur yang sama, tidak digambar ulang) dan 16 bayangan makin marah, sampai telur pecah di ketukan ke-5.
   const tap=(x,y)=>{if(h.classList.contains('open'))return;n++;tapDiag.tap();
     if(n>=HATCH_TAPS){setTimeout(()=>tapDiag.stop(),900);h.classList.remove('tap');h.removeAttribute('role');h.removeAttribute('tabindex');h.removeAttribute('aria-label');cap.textContent='';
@@ -1305,6 +1305,11 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)sfx.stop()}
 // Sorotan yang meloncat dan duel dua kotak hanya pertunjukan; hasilnya sudah pasti. Duel lebih lama kalau selisih < TIE_GAP.
 const UNG_MAP=['INTJ','INTP','ENTJ','ENTP','INFJ','INFP','ENFJ','ENFP','ISTJ','ISFJ','ESTJ','ESFJ','ISTP','ISFP','ESTP','ESFP'],UNG_AX=['EI','SN','TF','JP'];
 let ungRun=0;
+// Siluet kotak momen terungkap: kanvas resolusi penuh (KARAKTER.silCanvas) supaya tajam di iPad; ukuran dibulatkan supaya bisa disiapkan lebih dulu.
+const ungSilW=ts=>Math.ceil(ts*.74*Math.min(devicePixelRatio||1,3)*1.75/64)*64;
+const ungSil=(cv,t,o,ts)=>{if(!cv)return;KARAKTER.silCanvas(t,o,ungSilW(ts)).then(c=>{cv.width=c.width;cv.height=c.height;cv.getContext('2d').drawImage(c,0,0)})};
+// Disiapkan saat telur menetas tampil (perkiraan lebar panggung sama dengan .ung-in), jadi saat telur pecah tinggal digambar.
+const ungWarm=t=>{const W=Math.min(520,innerWidth-32,Math.max(290,(innerHeight-110)*.7)),ts=W*.185;UNG_MAP.forEach((m,i)=>setTimeout(()=>KARAKTER.silCanvas(m,{eyes:true},ungSilW(ts)),120*i));if(t)setTimeout(()=>KARAKTER.silCanvas(t,{lit:true},ungSilW(ts)),2000)};
 function ungkap(t,fits,onEnd){
   const box=$('ungkap'),st=$('ungSt'),ok_=$('ungOk'),skipB=$('ungSkip'),sr=$('ungSr'),my=++ungRun,back=document.activeElement;
   let W=0,H=0,ts=0,T=[],skipped=false,lite=false;const P=TYPE_PAL[t]||['#ffe08a','#ffffff'],rank={};fits.forEach((f,i)=>rank[f.t]=i);
@@ -1357,7 +1362,7 @@ function ungkap(t,fits,onEnd){
   q('.u-core').animate([{transform:'scale(.2)',opacity:0},{transform:'scale(.9)',opacity:1,offset:.45},{transform:'scale(1.6)',opacity:0}],{duration:1000,delay:250,fill:'both'});
   setTimeout(()=>{if(ok()){shake(6);ring(cx(),cy(),W*.5)}},420);cap('Telurnya terbuka…');
   await sleep(380);if(!ok())return;
-  const tl=q('.u-tl');T=UNG_MAP.map(m=>{const el=document.createElement('div');el.className='u-tile';el.dataset.t=m;el.style.width=el.style.height=ts+'px';el.style.fontSize=ts*.19+'px';el.innerHTML=`<span class="u-gl"></span><span class="u-wr"></span><img class="u-si" alt="" src="${KARAKTER.sil(m,{eyes:true})}"><span class="u-tc">${m}</span>`;tl.appendChild(el);return {t:m,el,p:{x:cx(),y:cy(),s:.15,o:0,r:0}}});
+  const tl=q('.u-tl');T=UNG_MAP.map(m=>{const el=document.createElement('div');el.className='u-tile';el.dataset.t=m;el.style.width=el.style.height=ts+'px';el.style.fontSize=ts*.19+'px';el.innerHTML=`<span class="u-gl"></span><span class="u-wr"></span><canvas class="u-si" width="2" height="2"></canvas><span class="u-tc">${m}</span>`;ungSil(el.querySelector('.u-si'),m,{eyes:true},ts);tl.appendChild(el);return {t:m,el,p:{x:cx(),y:cy(),s:.15,o:0,r:0}}});
   T.map((x,i)=>i).sort((a,b)=>{const A=gridPos(a),B=gridPos(b);return Math.hypot(A.x-cx(),A.y-cy())-Math.hypot(B.x-cx(),B.y-cy())}).forEach((i,k)=>go(T[i],{...gridPos(i),s:1,o:1,r:0},560,{delay:k*32,ease:'cubic-bezier(.2,1.35,.4,1)'}));
   {const d=[];let l=0;const m=t=>{if(l)d.push(t-l);l=t;if(d.length<40&&ok())requestAnimationFrame(m);else if(d.length>=20){d.sort((a,b)=>a-b);if(d[d.length>>1]>24){lite=true;st.classList.add('lite')}}};requestAnimationFrame(m)}
   await sleep(500);if(!ok())return;cap('Mencocokkan jawabanmu dengan 16 tipe…');sr.textContent='Mencocokkan jawabanmu dengan 16 tipe';
@@ -1412,7 +1417,7 @@ function ungkap(t,fits,onEnd){
   await sleep(300);if(!ok())return;
   run.el.classList.add('out');out(run);go(run,{x:run.p.x+(run.p.x<cx()?-1:1)*W*.25,o:0,s:1.1,r:run.p.x<cx()?-10:10},480,{ease:'ease-in'});
   // 5. Akhirnya: debu bintang berkumpul, kotak memadat jadi bintang, kilatan, karakter keluar
-  go(win,{x:cx(),y:H*.38,s:1.75},420);win.el.classList.add('win');{const im=win.el.querySelector('.u-si');if(im)im.src=KARAKTER.sil(win.t,{lit:true})}chr();
+  go(win,{x:cx(),y:H*.38,s:1.75},420);win.el.classList.add('win');ungSil(win.el.querySelector('.u-si'),win.t,{lit:true},ts);chr();
   await sleep(380);if(!ok())return;cap('');
   sfx.cue('converge');
   for(let k=0;k<4;k++)setTimeout(()=>{if(!ok())return;for(let i=0;i<10;i++){const a=Math.random()*6.28,r=W*.55;dust(cx()+Math.cos(a)*r,H*.38+Math.sin(a)*r,1,cx(),H*.38,620)}},k*90);
@@ -1596,7 +1601,7 @@ function openVid(o){vid.back=document.activeElement;const b=$('vidBox'),cv=$('vi
     onProgress:(k,m)=>{bar.style.width=(k*100).toFixed(1)+'%';msg.textContent=m==='wc'?`Membuat video kualitas penuh (1080×1920)… ${Math.round(k*100)}%. Biarkan layar ini tetap terbuka.`:`Merekam… ${Math.min(Math.ceil(k*D),Math.round(D))} dari ${Math.round(D)} detik. Biarkan layar ini tetap terbuka.`}})
   .then(f=>{if(!f||sig.stop)return;log.push(`${f.type} ${(f.size/1048576).toFixed(1)} MB`);diag();vid.file=f;vid.url=URL.createObjectURL(f);v.src=vid.url;v.hidden=false;cv.hidden=true;v.muted=true;v.play().catch(()=>{});
     const mp4=f.type==='video/mp4',share=canShareFile(f);sh.hidden=!share;sv.hidden=false;sv.textContent=share?'Simpan video':'Unduh video';
-    msg.textContent=share?'Videonya siap. Ketuk Bagikan, pilih Instagram, lalu Story.':'Videonya siap. Unduh, lalu unggah ke Story dari galeri.';
+    msg.textContent=(share?'Videonya siap. Ketuk Bagikan, pilih Instagram, lalu Story.':'Videonya siap. Unduh, lalu unggah ke Story dari galeri.')+' Pratinjau di atas sengaja tanpa suara (aturan browser); ketuk ikon speaker di video untuk mendengar.';
     tip.hidden=false;tip.textContent=(mp4?'':'Format WebM: beberapa aplikasi (termasuk Instagram) mungkin tidak menerimanya. Kalau gagal, coba buat videonya dari Safari atau Chrome terbaru. ')+(isIOS()?IG_IOS_TIP:'Kalau Instagram tidak muncul di menu bagikan, simpan videonya dulu, lalu unggah dari galeri lewat Instagram.')})
   .catch(e=>{if(sig.stop)return;log.push('gagal: '+((e&&(e.name||'')+' '+(e.message||''))||e));diag();msg.textContent='Gagal membuat video di browser ini. Kirim screenshot keterangan teknis di bawah supaya bisa diperbaiki, atau rekam layar saat momen terungkap.'})
   .finally(()=>{if(ac)try{ac.close().catch(()=>{})}catch(e){}})}

@@ -26,9 +26,9 @@
     if (fits[0].t !== t) { const i = fits.findIndex(f => f.t === t); if (i > 0) fits.unshift(fits.splice(i, 1)[0]); }
     const rank = {}; fits.forEach((f, i) => rank[f.t] = i);
     // SVG digambar dengan ukuran intrinsik 3x supaya tetap tajam di video 1080x1920.
-    const big = u => svgURI(decodeURIComponent(u.slice(u.indexOf(',') + 1)).replace('width="260" height="280"', 'width="780" height="840"'));
-    const sil = {}; await Promise.all(MAP.map(async m => { sil[m] = await img(big(KARAKTER.sil(m, {eyes: true}))); }));
-    const lit = await img(big(KARAKTER.sil(t, {lit: true}))), chr = await img(svgURI(KARAKTER.svg(t).replace('<svg ', '<svg width="800" height="880" ')));
+    // siluet digambar di kanvas pada resolusi penuh (filter SVG di dalam gambar digambar buram oleh WebKit/iPad)
+    const sil = {}; await Promise.all(MAP.map(async m => { sil[m] = await KARAKTER.silCanvas(m, {eyes: true}, 780); }));
+    const lit = await KARAKTER.silCanvas(t, {lit: true}, 780), chr = await img(svgURI(KARAKTER.svg(t).replace('<svg ', '<svg width="800" height="880" ')));
     const P = TYPE_PAL[t] || ['#ffe08a', '#ffffff'];
     const kill = {}; KILL.forEach(([r, k]) => { if (fits[r]) kill[fits[r].t] = k; });
     const seed = [...t].reduce((a, c) => a * 31 + c.charCodeAt(0), 7), R = rng(seed);
@@ -210,11 +210,21 @@
     }
     await venc.flush(); venc.close(); if (err) throw err;
     if (mixed) {
-      const aenc = new AudioEncoder({output: (c, m) => muxer.addAudioChunk(c, m), error: e => { err = e; }}); aenc.configure(ac.c);
-      const L = mixed.getChannelData(0), Rr = mixed.getChannelData(1), total = Math.min(mixed.length, Math.round(DUR * 48000)), step = 4800;
-      for (let p = 0; p < total; p += step) { const n = Math.min(step, total - p), d = new Float32Array(n * 2); d.set(L.subarray(p, p + n), 0); d.set(Rr.subarray(p, p + n), n);
-        const a = new AudioData({format: 'f32-planar', sampleRate: 48000, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(p / 48000 * 1e6), data: d}); aenc.encode(a); a.close(); }
+      // Audio dibuat sekuat mungkin untuk semua browser: data interleaved (bentuk paling umum), header ADTS dibuang kalau encoder memberinya,
+      // dan konfigurasi dekoder tanpa deskripsi tidak boleh menimpa tebakan mp4-muxer (kalau tertimpa kosong, video jadi tanpa suara di iPad).
+      let nC = 0, adts = false, desc = false;
+      const add = (c, m) => { const b = new Uint8Array(c.byteLength); c.copyTo(b); let d = b;
+        if (b.length > 7 && b[0] === 0xFF && (b[1] & 0xF6) === 0xF0) { adts = true; d = b.subarray((b[1] & 1) ? 7 : 9); }
+        const dc = m && m.decoderConfig, ok = dc && dc.description && dc.description.byteLength; if (ok) desc = true;
+        muxer.addAudioChunkRaw(d, c.type, c.timestamp, c.duration, ok ? m : undefined); nC++; };
+      const aenc = new AudioEncoder({output: add, error: e => { err = e; }}); aenc.configure(ac.mux === 'aac' ? {...ac.c, aac: {format: 'aac'}} : ac.c);
+      const CL = mixed.getChannelData(0), CR = mixed.getChannelData(1), total = Math.min(mixed.length, Math.round(DUR * 48000)), step = 4800; let peak = 0;
+      for (let p = 0; p < total; p += step) { const n = Math.min(step, total - p), d = new Float32Array(n * 2);
+        for (let i = 0; i < n; i++) { const l = CL[p + i], r = CR[p + i]; d[i * 2] = l; d[i * 2 + 1] = r; const a = Math.abs(l); if (a > peak) peak = a; }
+        const a = new AudioData({format: 'f32', sampleRate: 48000, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(p / 48000 * 1e6), data: d}); aenc.encode(a); a.close(); }
       await aenc.flush(); aenc.close(); if (err) throw err;
+      L(o, `audio puncak ${peak.toFixed(2)}, ${nC} potong${adts ? ', ADTS dibuang' : ''}${desc ? '' : ', deskripsi ditebak'}`);
+      if (!nC) throw new Error('encoder audio tidak menghasilkan data');
     }
     muxer.finalize();
     return new File([muxer.target.buffer], `peta-kepribadian-${S.t.toLowerCase()}.mp4`, {type: 'video/mp4'});

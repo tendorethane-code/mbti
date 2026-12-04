@@ -66,8 +66,8 @@
     let eyeS = {k0: 0, k1: 0, t0: 0}, ripples = [];
     const size = () => { const r = egg.getBoundingClientRect(); if (r.width < 10) return false; W = r.width; H = r.height; dpr = Math.min(window.devicePixelRatio || 1, 3);
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); chs.forEach(c => { c.es = null; }); return true; };
-    const loadSprites = () => chs.forEach(c => { img(KARAKTER.sil(c.t, {lit: c.lit})).then(im => { if (!im) return; const cw = W * (c.front ? .25 : .19), s = Math.max(2, Math.round(cw * dpr * 2));
-      const b = document.createElement('canvas'); b.width = s; b.height = Math.round(s * 280 / 260); b.getContext('2d').drawImage(im, 0, 0, b.width, b.height); c.spr = b; if (!running) draw(performance.now() / 1000); }); });
+    // siluet digambar di kanvas pada resolusi penuh (KARAKTER.silCanvas, tanpa filter SVG yang buram di iPad); 2x ukuran tampil untuk intip 1,9x
+    const loadSprites = () => chs.forEach(c => { const cw = W * (c.front ? .25 : .19); KARAKTER.silCanvas(c.t, {lit: c.lit}, Math.ceil(cw * dpr * 2 / 32) * 32).then(b => { c.spr = b; if (!running) draw(performance.now() / 1000); }); });
     chs.forEach(c => { if (!c.lit) { c.E = KARAKTER.eyes(c.t); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; c.E.forEach(([ex, ey, rx, ry]) => { x0 = Math.min(x0, ex - rx * 3); x1 = Math.max(x1, ex + rx * 3); y0 = Math.min(y0, ey - ry * 3); y1 = Math.max(y1, ey + ry * 3); }); c.B = {x0, y0, w: x1 - x0, h: y1 - y0}; } });
 
     // ---- satu frame ----
