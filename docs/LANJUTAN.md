@@ -11,6 +11,29 @@ Dokumen ini merangkum keadaan proyek dan keputusan yang sudah diambil bersama pe
 - Untuk desain: tunjukkan beberapa draf, simpan semua draf ke `docs/desain/` (pemilik ingin semuanya disimpan), baru pasang yang dipilih.
 - Situs live = `main` di GitHub Pages (`https://tendorethane-code.github.io/mbti/`).
 
+## STATUS TERBARU (per 4 Des 2026) — baca ini dulu
+Semua pekerjaan 3–4 Des ada di branch **`claude/epic-goldberg-0761qj`** (belum di-merge ke `main`, belum ada PR). Rincian lengkap tiap perubahan: bagian "Belum dirilis" di `CHANGELOG.md`.
+
+**Sudah selesai dan dikonfirmasi pemilik**
+- Telur Bayangan (beranda → soal → menetas → momen terungkap) satu cerita; diketuk makin marah, tidak pernah terungkap.
+- Telur hidup digambar di satu kanvas (`telur-kanvas.js`): di HP Android pemilik lancar (1 frame patah vs 12–14 versi DOM).
+- Dok bawah hasil selalu tampil; tombol/gesture Kembali = ke beranda.
+- Momen terungkap hanya bisa dilewati dengan tombol Lewati.
+- Video Story + bagikan kartu ke Story: di Android aman.
+
+**Belum beres (iPad, pemilik mengetes di Chrome iPad = WebKit)**
+1. Kotak momen terungkap (dan video) tampak buram di iPad. Sudah dicoba: (a) posisi akhir animasi ditulis ke gaya + `will-change` dihapus, (b) siluet digambar di kanvas tanpa filter SVG (`KARAKTER.silCanvas`, commit `96b7ba6`). Hasil (b) BELUM dicek pemilik. Kalau masih buram: minta screenshot zoom; kalau tulisan "INTJ" juga buram → masalah raster lapisan WebKit (coba hilangkan animasi skala 0,15 di `ungkap`, mis. muncul dengan opacity + translate saja, atau gambar kotak di kanvas); kalau hanya siluet → periksa ukuran kanvas `ungSilW`.
+2. Video tanpa suara di iPad. Teknis di iPad: `WebCodecs avc1.640028 + mp4a.40.2` (AAC dibuat). Sudah dicoba di `96b7ba6`: data `f32` interleaved, `aac:{format:'aac'}`, buang header ADTS, konfigurasi tanpa deskripsi tidak menimpa tebakan mp4-muxer; baris Teknis kini menampilkan `audio puncak …, N potong`. BELUM dicek pemilik. Catatan: pratinjau di dialog sengaja muted (aturan autoplay) — pastikan pemilik mengecek dengan menyalakan suara/di file tersimpan. Kalau puncak 0 → masalah campuran OfflineAudioContext di Safari; kalau puncak > 0 tapi bisu → masalah kontainer (coba `.mov`/lihat `esds`, atau paksa jalur MediaRecorder di Apple).
+3. Instagram iPhone/iPad menaruh media dari menu bagikan sebagai stiker kecil: perilaku Instagram, sudah ada petunjuk "Simpan Video lalu pilih dari galeri".
+4. Belum dikonfirmasi: PDF dari iPad (Bagian 2 tidak terpotong, commit `e69ac36`).
+
+**Alat bantu**
+- `#dev` → "Uji kelancaran telur" (angka asli HP; jangan putuskan performa dari simulasi server: tanpa GPU, kanvas & penyusunan lapisan tidak bisa dinilai).
+- Baris "Teknis" di dialog video selalu tampil.
+- WebKit asli di server: `apt-get install gir1.2-webkit2-4.1`, jalankan dengan `xvfb-run /usr/bin/python3.12` (contoh skrip cetak PDF ada di CHANGELOG/LANJUTAN); WebKitGTK tidak punya encoder H.264, jadi tidak bisa meniru jalur video iPad.
+
+**Langkah pertama sesi berikutnya**: tanya hasil uji iPad (poin 1–2), lanjutkan dari situ. Jangan merge tanpa kata "merge" dari pemilik.
+
 ## Status (per 27 Nov 2026)
 Rilis **2026-11-27** sudah di-merge ke `main` (squash, urutan #1 → #3 → #5 → #2 → #4). Branch PR lama (`claude/kuis-seru`, `claude/karakter`, `claude/pendalaman-fungsi`, `claude/penjelasan`) harus dihapus karena riwayatnya memuat data pribadi yang sudah dihapus dari file; sesi Claude tidak bisa menghapus branch (proxy menolak), jadi pemilik menghapusnya di GitHub (Code → Branches). `claude/hopeful-dijkstra-5g5kvh` dimulai ulang dari `main` untuk PR #6. Isi rilis: lihat `CHANGELOG.md`. Sebelum merge sudah lewat cek rilis lengkap pada gabungan kelima PR (51 unit, 156 E2E); pemilik mengecek di HP setelah deploy.
 
